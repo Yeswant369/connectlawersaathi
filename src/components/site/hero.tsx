@@ -72,7 +72,7 @@ export function HeroSection() {
 
       <motion.div
         style={{ y, opacity }}
-        className="mx-auto max-w-7xl px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center"
+        className="relative mx-auto max-w-7xl px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center"
       >
         {/* Left — copy */}
         <div className="text-center lg:text-left">
@@ -164,13 +164,47 @@ export function HeroSection() {
           </motion.div>
         </div>
 
-        {/* Right — AI orb + floating trust indicators + booking preview */}
+        {/* Right — Portrait + AI orb + floating trust indicators + booking preview */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="relative flex items-center justify-center min-h-[460px]"
         >
+          {/* Portrait card (left of orb, lg only) */}
+          {lawyerProfile.PROFILE_IMAGE && (
+            <motion.div
+              initial={{ opacity: 0, x: -30, rotate: -3 }}
+              animate={{ opacity: 1, x: 0, rotate: -3 }}
+              transition={{ delay: 0.6, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ rotate: 0, y: -4 }}
+              className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 z-20 w-[200px]"
+            >
+              <div className="relative">
+                <div className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-accent/30 to-transparent blur-lg" />
+                <div className="relative rounded-2xl overflow-hidden ring-1 ring-accent/20 shadow-premium">
+                  { }
+                  <img
+                    src={lawyerProfile.PROFILE_IMAGE}
+                    alt={`${lawyerProfile.LAWYER_NAME} — Advocate`}
+                    className="w-full h-[260px] object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/95 via-ink/70 to-transparent p-3 pt-8">
+                    <div className="text-[10px] uppercase tracking-wider text-accent">
+                      Your Advocate
+                    </div>
+                    <div className="text-sm font-serif-display text-background">
+                      {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}
+                    </div>
+                    <div className="text-[10px] text-background/70">
+                      {lawyerProfile.YEARS_EXPERIENCE}+ yrs · {lawyerProfile.LANGUAGES.length} languages
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
           {/* Floating trust chips around orb */}
           {FLOATING_TRUST.map((t, i) => {
             const positions = [

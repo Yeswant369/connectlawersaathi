@@ -110,11 +110,22 @@ export function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-background/10 flex items-center justify-center ring-1 ring-accent/30">
-                <span className="text-[12px] font-serif-display text-gradient-gold">
-                  {lawyerInitials}
-                </span>
-              </div>
+              {lawyerProfile.LOGO ? (
+                <div className="w-10 h-10 rounded-xl overflow-hidden ring-1 ring-accent/30">
+                  { }
+                  <img
+                    src={lawyerProfile.LOGO}
+                    alt="Logo"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="w-10 h-10 rounded-xl bg-background/10 flex items-center justify-center ring-1 ring-accent/30">
+                  <span className="text-[12px] font-serif-display text-gradient-gold">
+                    {lawyerInitials}
+                  </span>
+                </div>
+              )}
               <div>
                 <div className="font-serif-display text-lg">
                   {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}

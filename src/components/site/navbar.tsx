@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/button"
 const NAV_LINKS = [
   { label: "Practice Areas", target: "practice" },
   { label: "How It Works", target: "how" },
-  { label: "Why Us", target: "trust" },
-  { label: "Contact", target: "contact" },
+  { label: "Clients", target: "testimonials" },
+  { label: "FAQ", target: "faq" },
+  { label: "Contact", target: "consult" },
 ]
 
 export function Navbar() {
@@ -41,12 +42,23 @@ export function Navbar() {
           onClick={() => handleNav("hero")}
           className="flex items-center gap-3 group"
         >
-          <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-ink to-ink-soft flex items-center justify-center shadow-sm">
-            <span className="text-[11px] font-serif-display text-gradient-gold">
-              {lawyerInitials}
-            </span>
-            <div className="absolute inset-0 rounded-xl ring-1 ring-accent/30" />
-          </div>
+          {lawyerProfile.LOGO ? (
+            <div className="relative w-9 h-9 rounded-xl overflow-hidden ring-1 ring-accent/30 shadow-sm">
+              { }
+              <img
+                src={lawyerProfile.LOGO}
+                alt={`${lawyerProfile.LAW_FIRM_NAME} logo`}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          ) : (
+            <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-ink to-ink-soft flex items-center justify-center shadow-sm">
+              <span className="text-[11px] font-serif-display text-gradient-gold">
+                {lawyerInitials}
+              </span>
+              <div className="absolute inset-0 rounded-xl ring-1 ring-accent/30" />
+            </div>
+          )}
           <div className="text-left leading-tight">
             <div className="text-[13px] font-semibold text-ink">
               {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}

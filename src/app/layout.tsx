@@ -24,6 +24,7 @@ const jetbrains = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://pavani-legal.in"),
   title: `${lawyerProfile.LAWYER_NAME} — ${lawyerProfile.TAGLINE}`,
   description: `Speak with an experienced lawyer without the wait. ${lawyerProfile.LAWYER_NAME} in ${lawyerProfile.CITY}. ${lawyerProfile.PRACTICE_AREAS.map((p) => p.title).join(", ")}.`,
   keywords: [
@@ -40,11 +41,17 @@ export const metadata: Metadata = {
     description: `Book a consultation in ${lawyerProfile.CITY}. AI-assisted intake, multilingual counsel, sharp drafting.`,
     type: "website",
     locale: "en_IN",
+    images: [{ url: "/og-image.png", width: 1344, height: 768, alt: lawyerProfile.LAWYER_NAME }],
   },
   twitter: {
     card: "summary_large_image",
     title: lawyerProfile.LAWYER_NAME,
     description: lawyerProfile.TAGLINE,
+    images: ["/og-image.png"],
+  },
+  icons: {
+    icon: lawyerProfile.LOGO || "/logo/pk-monogram.png",
+    apple: lawyerProfile.LOGO || "/logo/pk-monogram.png",
   },
 }
 

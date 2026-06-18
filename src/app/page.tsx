@@ -7,8 +7,11 @@ import { HeroSection } from "@/components/site/hero"
 import { TrustSection } from "@/components/site/trust-section"
 import { PracticeAreasSection } from "@/components/site/practice-areas"
 import { HowItWorksSection } from "@/components/site/how-it-works"
+import { TestimonialsSection } from "@/components/site/testimonials"
+import { FaqSection } from "@/components/site/faq"
 import { ConsultationForm } from "@/components/site/consultation-form"
 import { ContactCTA, Footer } from "@/components/site/footer"
+import { StickyMobileCta } from "@/components/site/sticky-mobile-cta"
 import { LoginView } from "@/components/dashboard/login-view"
 import { DashboardView } from "@/components/dashboard/dashboard-view"
 
@@ -33,10 +36,13 @@ export default function Home() {
               <TrustSection />
               <PracticeAreasSection />
               <HowItWorksSection />
+              <TestimonialsSection />
+              <FaqSection />
               <ConsultationForm />
               <ContactCTA />
             </main>
             <Footer />
+            <StickyMobileCta />
           </motion.div>
         )}
 

@@ -13,8 +13,8 @@ export const lawyerProfile = {
   LAW_FIRM_NAME: "Pavani Kumari Legal Associates",
   TAGLINE:
     "Sharp drafting. Multilingual counsel. Result-oriented representation.",
-  PROFILE_IMAGE: "", // empty → falls back to elegant monogram avatar
-  LOGO: "", // empty → falls back to monogram lockup in navbar
+  PROFILE_IMAGE: "/profile/pavani-portrait.png",
+  LOGO: "/logo/pk-monogram.png",
 
   // ── Contact ────────────────────────────────────────────────
   PHONE: "+91 98765 43210",
@@ -101,6 +101,94 @@ export const lawyerProfile = {
     successRate: 94,
     responseMins: 15,
   },
+
+  // ── Testimonials (social proof) ───────────────────────────
+  TESTIMONIALS: [
+    {
+      name: "Suresh Reddy",
+      role: "Property Owner · Mangalagiri",
+      rating: 5,
+      quote:
+        "Advocate Pavani handled my boundary dispute with surgical precision. The Telugu drafting she submitted to the court was airtight — the injunction was granted in the first hearing itself.",
+      case: "Property Dispute",
+    },
+    {
+      name: "Lakshmi Prasad",
+      role: "Tenant · Vijayawada",
+      rating: 5,
+      quote:
+        "My landlord was trying to evict me illegally. Pavani garu drafted a single legal notice in Telugu and Hindi — within a week, the harassment stopped. Worth every rupee.",
+      case: "Tenancy Matter",
+    },
+    {
+      name: "Anil Kumar",
+      role: "Business Owner · Guntur",
+      rating: 5,
+      quote:
+        "Three cheque bounce cases, all settled in my favour. She knows the NI Act inside out and explains everything in plain Telugu. Finally a lawyer who actually picks up the phone.",
+      case: "Cheque Bounce · NI Act",
+    },
+    {
+      name: "Priya Sharma",
+      role: "Mother of two · Mangalagiri",
+      rating: 5,
+      quote:
+        "Going through a divorce was the hardest time of my life. Advocate Pavani was firm in court and compassionate outside it. She secured maintenance and custody without dragging the case.",
+      case: "Family Law",
+    },
+    {
+      name: "K. Venkatesh",
+      role: "Consumer · Tenali",
+      rating: 5,
+      quote:
+        "A builder had taken 8 lakhs and refused to deliver. Pavani filed the consumer complaint in English and followed up in Telugu during hearings. Got my money back with interest in 4 months.",
+      case: "Consumer Dispute",
+    },
+    {
+      name: "Dr. Ramana Rao",
+      role: "Govt Employee · Mangalagiri",
+      rating: 5,
+      quote:
+        "My service seniority issue had been pending for 2 years. She filed a writ and represented me in person. Order came in my favour within 6 hearings. Truly result-oriented.",
+      case: "Service Matter",
+    },
+  ] as const,
+
+  // ── FAQ (objection handling) ──────────────────────────────
+  FAQ: [
+    {
+      q: "How quickly can I speak with the lawyer?",
+      a: "Once you submit the consultation form, our AI assistant Nyaya calls you back within 15 minutes during working hours (9 AM – 7 PM IST, Mon–Sat). She confirms your case category, gathers any missing context, and books a direct consultation slot with Advocate Pavani — usually within 24 hours.",
+    },
+    {
+      q: "What is the consultation fee?",
+      a: `The first callback from Nyaya is completely free. The actual consultation fee is ${"₹1,500"} for a 30-minute session, which is adjusted against your case engagement if you choose to proceed. For urgent matters, same-day consultations are available.`,
+    },
+    {
+      q: "Do you handle cases outside Mangalagiri?",
+      a: "Yes. While the office is in Mangalagiri (beside the Court Building), Advocate Pavani represents clients across Andhra Pradesh — including Vijayawada, Guntur, Tenali, and surrounding districts. For outstation clients, video consultations are available in Telugu, Hindi, English, and Tamil.",
+    },
+    {
+      q: "Can you draft legal documents in regional languages?",
+      a: "Yes — this is one of our signature strengths. Notices, petitions, affidavits, and written submissions can be drafted in Telugu, Hindi, English, or Tamil. Regional-language drafting is often decisive in lower courts where the bench prefers submissions in the local language.",
+    },
+    {
+      q: "What documents should I bring to the first consultation?",
+      a: "For property matters: title deed, sale agreement, tax receipts. For cheque bounce: the bounced cheque, bank return memo, prior notice. For family law: marriage certificate, address proof, financial documents. If you're unsure, just upload whatever you have through the form — Nyaya will tell you what else is needed.",
+    },
+    {
+      q: "Is my information kept confidential?",
+      a: "Absolutely. All case details, documents, and voice notes are stored with encryption and accessible only to Advocate Pavani. We follow Bar Council of India guidelines on client confidentiality. Your data is never shared with third parties without your written consent.",
+    },
+    {
+      q: "What if I need urgent help at night or on Sunday?",
+      a: "Submit the form anytime — Nyaya queues your request and calls you first thing the next working morning. For genuine emergencies (arrest, imminent eviction, domestic violence), call the office number directly and leave a voicemail; we monitor these for urgent matters.",
+    },
+    {
+      q: "Do you offer fixed-fee packages or only hourly billing?",
+      a: "Both. Notice drafting and document review are typically fixed-fee. Court representation is usually a staged fee tied to hearings. After your first consultation, you'll receive a written engagement letter with transparent fees — no surprises.",
+    },
+  ] as const,
 } as const
 
 export type PracticeArea = (typeof lawyerProfile.PRACTICE_AREAS)[number]
