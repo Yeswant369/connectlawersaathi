@@ -1,0 +1,77 @@
+// Prisma schema for premium lawyer SaaS
+// Reusable across any lawyer by changing profile config only
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Lead {
+  id              String   @id @default(cuid())
+  leadId          String   @unique @default(cuid())
+  name            String
+  phone           String
+  email           String
+  city            String
+  caseType        String
+  caseDescription String
+  uploadedDocs    String?  // JSON string of file metadata
+  voiceNote       String?  // URL or base64 ref
+  leadStatus      String   @default("new") // new | contacted | qualified | converted | lost
+  appointmentStatus String? @default("pending") // pending | scheduled | completed | cancelled
+  assignedLawyer  String   @default("default")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  appointments    Appointment[]
+
+  @@index([leadStatus])
+  @@index([createdAt])
+}
+
+model Appointment {
+  id            String   @id @default(cuid())
+  appointmentId String   @unique @default(cuid())
+  leadId        String
+  lead          Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  lawyerName    String
+  date          String
+  time          String
+  meetingType   String   // phone | video | office
+  status        String   @default("scheduled") // scheduled | completed | cancelled | rescheduled
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([leadId])
+  @@index([date])
+}
+
+model VoiceCallLog {
+  id           String   @id @default(cuid())
+  leadId       String?
+  callSid      String?  @unique
+  provider     String   // vapi | retell | bland | elevenlabs
+  status       String   @default("initiated") // initiated | answered | completed | failed
+  durationSec  Int      @default(0)
+  transcript   String?
+  summary      String?
+  outcome      String?  // booked | declined | follow_up
+  createdAt    DateTime @default(now())
+
+  @@index([leadId])
+  @@index([createdAt])
+}
+
+model LawyerAccount {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("lawyer") // lawyer | admin
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
