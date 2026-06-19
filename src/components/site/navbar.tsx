@@ -16,7 +16,7 @@ const NAV_LINKS = [
 ]
 
 export function Navbar() {
-  const { setView, goHome } = useViewStore()
+  const { goHome } = useViewStore()
   const [open, setOpen] = useState(false)
 
   const handleNav = (target: string) => {
@@ -123,15 +123,6 @@ export function Navbar() {
                   {l.label}
                 </button>
               ))}
-              <button
-                onClick={() => {
-                  setOpen(false)
-                  setView("login")
-                }}
-                className="text-left px-3 py-2.5 text-sm rounded-lg hover:bg-accent/10"
-              >
-                Lawyer Login
-              </button>
             </div>
           </motion.div>
         )}

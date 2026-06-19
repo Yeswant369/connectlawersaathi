@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Bot,
 } from "lucide-react"
+import { VoiceRecorder } from "./voice-recorder"
 import {
   consultationSchema,
   legalCategories,
@@ -86,31 +87,26 @@ export function ConsultationForm() {
   const legalCategory = watch("legalCategory")
 
   const onUpload = useCallback(
-    async (files: FileList | null, kind: "document" | "voice") => {
+    async (files: FileList | null) => {
       if (!files || files.length === 0) return
       const file = files[0]
       try {
         const fd = new FormData()
         fd.append("file", file)
-        fd.append("kind", kind)
+        fd.append("kind", "document")
         const res = await fetch("/api/upload", { method: "POST", body: fd })
         const json = await res.json()
         if (!json.ok) throw new Error(json.error || "Upload failed")
-        if (kind === "voice") {
-          setVoiceName(json.name)
-          setValue("voiceNoteName", json.name)
-        } else {
-          setDocs((prev) => [
-            ...prev,
-            { name: json.name, size: json.size, type: json.type, url: json.url },
-          ])
-          setValue("documents", [
-            ...(docs ?? []),
-            { name: json.name, size: json.size, type: json.type },
-          ])
-        }
+        setDocs((prev) => [
+          ...prev,
+          { name: json.name, size: json.size, type: json.type, url: json.url },
+        ])
+        setValue("documents", [
+          ...(docs ?? []),
+          { name: json.name, size: json.size, type: json.type },
+        ])
         toast({
-          title: kind === "voice" ? "Voice note uploaded" : "Document added",
+          title: "Document added",
           description: json.name,
         })
       } catch (e) {
@@ -123,6 +119,38 @@ export function ConsultationForm() {
     },
     [docs, setValue, toast],
   )
+
+  // Handle voice recording completion — uploads the blob, then stores its name
+  const handleVoiceComplete = useCallback(
+    async (audio: { blob: Blob; url: string; durationSec: number; name: string }) => {
+      try {
+        const fd = new FormData()
+        fd.append("file", audio.blob, audio.name)
+        fd.append("kind", "voice")
+        const res = await fetch("/api/upload", { method: "POST", body: fd })
+        const json = await res.json()
+        if (!json.ok) throw new Error(json.error || "Voice upload failed")
+        setVoiceName(json.name)
+        setValue("voiceNoteName", json.name)
+        toast({
+          title: "Voice note saved",
+          description: `${audio.durationSec}s recording attached`,
+        })
+      } catch (e) {
+        toast({
+          title: "Could not save voice note",
+          description: String(e),
+          variant: "destructive",
+        })
+      }
+    },
+    [setValue, toast],
+  )
+
+  const handleVoiceClear = useCallback(() => {
+    setVoiceName(null)
+    setValue("voiceNoteName", null)
+  }, [setValue])
 
   const onSubmit = async (data: ConsultationInput) => {
     setSubmitting(true)
@@ -447,56 +475,43 @@ export function ConsultationForm() {
                     </RadioGroup>
                   </div>
 
-                  {/* Uploads */}
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    {/* Voice note */}
-                    <div className="space-y-1.5">
-                      <Label className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
-                        <Mic className="w-3 h-3" /> Voice Note
-                      </Label>
-                      <label className="cursor-pointer block">
-                        <div className="border border-dashed border-border rounded-xl p-3 text-center hover:border-accent/50 transition-colors bg-background/60">
-                          {voiceName ? (
-                            <span className="text-xs text-ink-soft truncate block">
-                              🎙 {voiceName}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-muted-foreground">
-                              Tap to upload audio
-                            </span>
-                          )}
-                        </div>
-                        <input
-                          type="file"
-                          accept="audio/*"
-                          className="hidden"
-                          onChange={(e) => onUpload(e.target.files, "voice")}
-                        />
-                      </label>
-                    </div>
+                  {/* Voice recorder (live) */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
+                      <Mic className="w-3 h-3" /> Voice Note
+                    </Label>
+                    <VoiceRecorder
+                      onRecordingComplete={handleVoiceComplete}
+                      onClear={handleVoiceClear}
+                    />
+                    {voiceName && (
+                      <p className="text-[10px] text-muted-foreground">
+                        Attached: <span className="font-mono">{voiceName}</span>
+                      </p>
+                    )}
+                  </div>
 
-                    {/* Document */}
-                    <div className="space-y-1.5">
-                      <Label className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
-                        <Upload className="w-3 h-3" /> Documents
-                      </Label>
-                      <label className="cursor-pointer block">
-                        <div className="border border-dashed border-border rounded-xl p-3 text-center hover:border-accent/50 transition-colors bg-background/60">
-                          <span className="text-xs text-muted-foreground">
-                            {docs.length > 0
-                              ? `${docs.length} file(s) attached`
-                              : "Tap to upload PDF / image"}
-                          </span>
-                        </div>
-                        <input
-                          type="file"
-                          accept=".pdf,image/*,.doc,.docx"
-                          multiple
-                          className="hidden"
-                          onChange={(e) => onUpload(e.target.files, "document")}
-                        />
-                      </label>
-                    </div>
+                  {/* Document upload */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
+                      <Upload className="w-3 h-3" /> Documents
+                    </Label>
+                    <label className="cursor-pointer block">
+                      <div className="border border-dashed border-border rounded-xl p-3 text-center hover:border-accent/50 transition-colors bg-background/60">
+                        <span className="text-xs text-muted-foreground">
+                          {docs.length > 0
+                            ? `${docs.length} file(s) attached`
+                            : "Tap to upload PDF / image"}
+                        </span>
+                      </div>
+                      <input
+                        type="file"
+                        accept=".pdf,image/*,.doc,.docx"
+                        multiple
+                        className="hidden"
+                        onChange={(e) => onUpload(e.target.files)}
+                      />
+                    </label>
                   </div>
 
                   {/* Doc chips */}
