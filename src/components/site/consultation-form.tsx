@@ -304,7 +304,7 @@ export function ConsultationForm() {
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label htmlFor="fullName" className="text-xs uppercase tracking-wide text-ink-soft">
-                        Full Name
+                        Full Name <span className="text-destructive ml-0.5">*</span>
                       </Label>
                       <Input
                         id="fullName"
@@ -321,7 +321,7 @@ export function ConsultationForm() {
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="phone" className="text-xs uppercase tracking-wide text-ink-soft">
-                        Phone Number
+                        Phone Number <span className="text-destructive ml-0.5">*</span>
                       </Label>
                       <Input
                         id="phone"
@@ -342,7 +342,7 @@ export function ConsultationForm() {
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label htmlFor="email" className="text-xs uppercase tracking-wide text-ink-soft">
-                        Email Address
+                        Email Address <span className="text-destructive ml-0.5">*</span>
                       </Label>
                       <Input
                         id="email"
@@ -360,7 +360,7 @@ export function ConsultationForm() {
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="city" className="text-xs uppercase tracking-wide text-ink-soft">
-                        City
+                        City <span className="text-destructive ml-0.5">*</span>
                       </Label>
                       <Input
                         id="city"
@@ -380,7 +380,7 @@ export function ConsultationForm() {
                   {/* Legal category */}
                   <div className="space-y-1.5">
                     <Label className="text-xs uppercase tracking-wide text-ink-soft">
-                      Legal Category
+                      Legal Category <span className="text-destructive ml-0.5">*</span>
                     </Label>
                     <CustomDropdown
                       id="legalCategory"
@@ -406,7 +406,7 @@ export function ConsultationForm() {
                   {/* Case description */}
                   <div className="space-y-1.5">
                     <Label htmlFor="caseDescription" className="text-xs uppercase tracking-wide text-ink-soft">
-                      Case Description
+                      Case Description <span className="text-destructive ml-0.5">*</span>
                     </Label>
                     <Textarea
                       id="caseDescription"
@@ -426,7 +426,7 @@ export function ConsultationForm() {
                   {/* Consultation type */}
                   <div className="space-y-2">
                     <Label className="text-xs uppercase tracking-wide text-ink-soft">
-                      Preferred Consultation Type
+                      Preferred Consultation Type <span className="text-destructive ml-0.5">*</span>
                     </Label>
                     <RadioGroup
                       value={consultationType}
