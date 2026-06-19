@@ -298,7 +298,7 @@ export function ConsultationForm() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onSubmit={handleSubmit(onSubmit)}
-                  className="space-y-5"
+                  className="consult-form space-y-5"
                 >
                   {/* Row 1 */}
                   <div className="grid sm:grid-cols-2 gap-4">
