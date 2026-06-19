@@ -15,7 +15,9 @@ export const consultationSchema = z.object({
   consultationType: z.enum(["phone", "video", "office"]),
   preferredDate: z.string().optional().nullable(),
   preferredTime: z.string().optional().nullable(),
-  voiceNoteName: z.string().optional().nullable(),
+  voiceNoteName: z
+    .string()
+    .min(1, "Please record a voice note describing your case"),
   documents: z
     .array(
       z.object({
@@ -24,8 +26,7 @@ export const consultationSchema = z.object({
         type: z.string(),
       }),
     )
-    .optional()
-    .default([]),
+    .min(1, "Please upload at least one PDF document"),
 })
 
 export type ConsultationInput = z.infer<typeof consultationSchema>

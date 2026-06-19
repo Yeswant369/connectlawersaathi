@@ -73,7 +73,7 @@ export function ConsultationForm() {
       caseDescription: "",
       consultationType: "phone",
       documents: [],
-      voiceNoteName: null,
+      voiceNoteName: "",
     },
   })
 
@@ -83,7 +83,22 @@ export function ConsultationForm() {
   const onUpload = useCallback(
     async (files: FileList | null) => {
       if (!files || files.length === 0) return
-      const file = files[0]
+      // Validate every selected file is a PDF — reject non-PDF files
+      const pdfFiles = Array.from(files).filter(
+        (f) =>
+          f.type === "application/pdf" ||
+          f.name.toLowerCase().endsWith(".pdf"),
+      )
+      if (pdfFiles.length === 0) {
+        toast({
+          title: "Only PDF files allowed",
+          description: "Please upload your document in PDF format.",
+          variant: "destructive",
+        })
+        return
+      }
+      // Upload the first PDF (single-file picker pattern)
+      const file = pdfFiles[0]
       try {
         const fd = new FormData()
         fd.append("file", file)
@@ -138,7 +153,7 @@ export function ConsultationForm() {
 
   const handleVoiceClear = useCallback(() => {
     setVoiceName(null)
-    setValue("voiceNoteName", null)
+    setValue("voiceNoteName", "")
   }, [setValue])
 
   const onSubmit = async (data: ConsultationInput) => {
@@ -466,7 +481,8 @@ export function ConsultationForm() {
                   {/* Voice recorder (live) */}
                   <div className="space-y-1.5">
                     <Label className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
-                      <Mic className="w-3 h-3" /> Voice Note
+                      <Mic className="w-3 h-3" /> Voice Note{" "}
+                      <span className="text-destructive ml-0.5">*</span>
                     </Label>
                     <VoiceRecorder
                       onRecordingComplete={handleVoiceComplete}
@@ -477,29 +493,42 @@ export function ConsultationForm() {
                         Attached: <span className="font-mono">{voiceName}</span>
                       </p>
                     )}
+                    {errors.voiceNoteName && (
+                      <p className="text-xs text-destructive">
+                        {errors.voiceNoteName.message}
+                      </p>
+                    )}
                   </div>
 
                   {/* Document upload */}
                   <div className="space-y-1.5">
                     <Label className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
-                      <Upload className="w-3 h-3" /> Documents
+                      <Upload className="w-3 h-3" /> Documents{" "}
+                      <span className="text-destructive ml-0.5">*</span>
                     </Label>
                     <label className="cursor-pointer block">
                       <div className="border border-dashed border-border rounded-xl p-3 text-center hover:border-accent/50 transition-colors bg-background/60">
                         <span className="text-xs text-muted-foreground">
                           {docs.length > 0
-                            ? `${docs.length} file(s) attached`
-                            : "Tap to upload PDF / image"}
+                            ? `${docs.length} PDF file(s) attached`
+                            : "Tap to upload PDF document"}
                         </span>
                       </div>
                       <input
                         type="file"
-                        accept=".pdf,image/*,.doc,.docx"
+                        accept="application/pdf,.pdf"
                         multiple
                         className="hidden"
                         onChange={(e) => onUpload(e.target.files)}
                       />
                     </label>
+                    {errors.documents && (
+                      <p className="text-xs text-destructive">
+                        {typeof errors.documents.message === "string"
+                          ? errors.documents.message
+                          : "Please upload at least one PDF document"}
+                      </p>
+                    )}
                   </div>
 
                   {/* Doc chips */}
