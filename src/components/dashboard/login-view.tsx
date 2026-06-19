@@ -122,6 +122,7 @@ export function LoginView() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="advocate@pavani-legal.in"
                   className="h-11 pl-9 bg-background/60"
+                  suppressHydrationWarning
                 />
               </div>
             </div>
@@ -140,6 +141,7 @@ export function LoginView() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   className="h-11 pl-9 pr-9 bg-background/60"
+                  suppressHydrationWarning
                 />
                 <button
                   type="button"

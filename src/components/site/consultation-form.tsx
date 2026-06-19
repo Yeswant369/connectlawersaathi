@@ -282,6 +282,7 @@ export function ConsultationForm() {
                         id="fullName"
                         placeholder="e.g. Rajesh Kumar"
                         className="h-11 bg-background/60"
+                        suppressHydrationWarning
                         {...register("fullName")}
                       />
                       {errors.fullName && (
@@ -298,6 +299,7 @@ export function ConsultationForm() {
                         id="phone"
                         placeholder="+91 98765 43210"
                         className="h-11 bg-background/60"
+                        suppressHydrationWarning
                         {...register("phone")}
                       />
                       {errors.phone && (
@@ -319,6 +321,7 @@ export function ConsultationForm() {
                         type="email"
                         placeholder="you@email.com"
                         className="h-11 bg-background/60"
+                        suppressHydrationWarning
                         {...register("email")}
                       />
                       {errors.email && (
@@ -335,6 +338,7 @@ export function ConsultationForm() {
                         id="city"
                         placeholder="e.g. Vijayawada"
                         className="h-11 bg-background/60"
+                        suppressHydrationWarning
                         {...register("city")}
                       />
                       {errors.city && (
@@ -382,6 +386,7 @@ export function ConsultationForm() {
                       rows={4}
                       placeholder="Briefly describe what happened, what you need help with, and any deadlines..."
                       className="bg-background/60 resize-none"
+                      suppressHydrationWarning
                       {...register("caseDescription")}
                     />
                     {errors.caseDescription && (

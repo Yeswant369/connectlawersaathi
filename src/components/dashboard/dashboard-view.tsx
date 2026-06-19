@@ -530,6 +530,7 @@ function LeadsPanel({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-9 pl-8 w-56 bg-background/60 text-sm"
+              suppressHydrationWarning
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
