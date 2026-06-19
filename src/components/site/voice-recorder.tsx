@@ -25,6 +25,10 @@ export function VoiceRecorder({
   const [duration, setDuration] = useState(0)
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
+  // Playback track state
+  const [currentTime, setCurrentTime] = useState(0)
+  const [totalDuration, setTotalDuration] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -59,8 +63,9 @@ export function VoiceRecorder({
   }
 
   const formatTime = (sec: number) => {
+    if (!isFinite(sec) || sec < 0) sec = 0
     const m = Math.floor(sec / 60)
-    const s = sec % 60
+    const s = Math.floor(sec % 60)
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
   }
 
@@ -90,6 +95,7 @@ export function VoiceRecorder({
         const url = URL.createObjectURL(blob)
         setAudioUrl(url)
         setState("recorded")
+        // The actual audio duration will come from the loadedmetadata event
         onRecordingComplete({
           blob,
           url,
@@ -125,8 +131,14 @@ export function VoiceRecorder({
 
   const clearRecording = useCallback(() => {
     if (audioUrl) URL.revokeObjectURL(audioUrl)
+    if (audioElRef.current) {
+      audioElRef.current.pause()
+      audioElRef.current.currentTime = 0
+    }
     setAudioUrl(null)
     setDuration(0)
+    setCurrentTime(0)
+    setTotalDuration(0)
     setState("idle")
     setIsPlaying(false)
     onClear?.()
@@ -141,6 +153,17 @@ export function VoiceRecorder({
     }
   }
 
+  // Seek handler — when user drags the track bar
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!audioElRef.current) return
+    const newTime = parseFloat(e.target.value)
+    audioElRef.current.currentTime = newTime
+    setCurrentTime(newTime)
+  }
+
+  const progressPct =
+    totalDuration > 0 ? (currentTime / totalDuration) * 100 : 0
+
   // ── RENDER ──────────────────────────────────────────────
   return (
     <div className="space-y-2">
@@ -149,7 +172,17 @@ export function VoiceRecorder({
         src={audioUrl ?? undefined}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
-        onEnded={() => setIsPlaying(false)}
+        onEnded={() => {
+          setIsPlaying(false)
+          setCurrentTime(0)
+        }}
+        onTimeUpdate={(e) => {
+          if (!isDragging) setCurrentTime(e.currentTarget.currentTime)
+        }}
+        onLoadedMetadata={(e) => {
+          const d = e.currentTarget.duration
+          if (isFinite(d)) setTotalDuration(d)
+        }}
         className="hidden"
       />
 
@@ -298,12 +331,14 @@ export function VoiceRecorder({
             )}
 
             {state === "recorded" && (
-              <div>
-                <div className="text-sm font-medium text-ink">
-                  Voice note ready · {formatTime(duration)}
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  {isPlaying ? "Playing…" : "Tap play to review, or re-record"}
+              <div className="w-full">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[11px] text-muted-foreground">
+                    {isPlaying ? "Playing…" : "Tap play to review, or re-record"}
+                  </span>
+                  <span className="font-mono text-[11px] text-ink-soft tabular-nums">
+                    {formatTime(currentTime)} / {formatTime(totalDuration || duration)}
+                  </span>
                 </div>
               </div>
             )}
@@ -337,6 +372,49 @@ export function VoiceRecorder({
             </button>
           )}
         </div>
+
+        {/* Seekable track bar — appears only after recording is done */}
+        {state === "recorded" && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="relative mt-3 pt-3 border-t border-accent/15"
+          >
+            <div className="flex items-center gap-3">
+              {/* Track bar */}
+              <div className="relative flex-1 h-6 flex items-center group/track">
+                {/* Track background */}
+                <div className="absolute inset-x-0 h-1.5 rounded-full bg-ink/10" />
+                {/* Track fill */}
+                <div
+                  className="absolute h-1.5 rounded-full bg-gradient-to-r from-accent/70 to-accent"
+                  style={{ width: `${progressPct}%` }}
+                />
+                {/* Draggable thumb */}
+                <div
+                  className="absolute w-3.5 h-3.5 rounded-full bg-accent shadow-md ring-2 ring-background -translate-x-1/2 transition-transform group-hover/track:scale-110"
+                  style={{ left: `${progressPct}%` }}
+                />
+                {/* Native range input (invisible, on top, for interaction) */}
+                <input
+                  type="range"
+                  min={0}
+                  max={totalDuration || duration || 0}
+                  step={0.01}
+                  value={currentTime}
+                  onChange={handleSeek}
+                  onPointerDown={() => setIsDragging(true)}
+                  onPointerUp={() => setIsDragging(false)}
+                  onPointerLeave={() => setIsDragging(false)}
+                  className="absolute inset-0 w-full opacity-0 cursor-pointer"
+                  aria-label="Seek through recording"
+                  suppressHydrationWarning
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
       </div>
     </div>
   )
