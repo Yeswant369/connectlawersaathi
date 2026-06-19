@@ -3,7 +3,6 @@
 import { motion } from "framer-motion"
 import {
   Mail,
-  MessageCircle,
   MapPin,
   ArrowRight,
   Clock,
@@ -61,7 +60,7 @@ export function ContactCTA() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 gap-3 text-xs">
               <div className="rounded-xl bg-background/5 backdrop-blur p-3 border border-background/10">
                 <Clock className="w-4 h-4 text-accent mb-1.5" />
                 <div className="text-background/60 uppercase tracking-wide text-[10px]">
@@ -69,16 +68,6 @@ export function ContactCTA() {
                 </div>
                 <div className="text-background font-medium">Mon–Sat</div>
                 <div className="text-background/80">9 AM – 7 PM IST</div>
-              </div>
-              <div className="rounded-xl bg-background/5 backdrop-blur p-3 border border-background/10">
-                <MessageCircle className="w-4 h-4 text-accent mb-1.5" />
-                <div className="text-background/60 uppercase tracking-wide text-[10px]">
-                  WhatsApp
-                </div>
-                <div className="text-background font-medium">Chat now</div>
-                <div className="text-background/80">
-                  {lawyerProfile.WHATSAPP}
-                </div>
               </div>
             </div>
           </div>
