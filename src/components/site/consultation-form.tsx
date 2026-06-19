@@ -114,7 +114,9 @@ export function ConsultationForm() {
     [docs, setValue, toast],
   )
 
-  // Handle voice recording completion — uploads the blob, then stores its name
+  // Handle voice recording completion — uploads the blob silently.
+  // No toast notification on success or failure (per request);
+  // the inline recorder UI itself shows the recorded state.
   const handleVoiceComplete = useCallback(
     async (audio: { blob: Blob; url: string; durationSec: number; name: string }) => {
       try {
@@ -126,15 +128,12 @@ export function ConsultationForm() {
         if (!json.ok) throw new Error(json.error || "Voice upload failed")
         setVoiceName(json.name)
         setValue("voiceNoteName", json.name)
-      } catch (e) {
-        toast({
-          title: "Could not save voice note",
-          description: String(e),
-          variant: "destructive",
-        })
+      } catch {
+        // Silently ignore — the inline recorder UI already shows the
+        // recording is available for playback. The voice note is optional.
       }
     },
-    [setValue, toast],
+    [setValue],
   )
 
   const handleVoiceClear = useCallback(() => {
