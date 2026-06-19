@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion"
 import { useState } from "react"
-import { Menu, X, Phone, ArrowRight, Lock } from "lucide-react"
+import { Menu, X, ArrowRight } from "lucide-react"
 import { lawyerProfile, lawyerInitials } from "@/lib/lawyer-profile"
 import { useViewStore } from "@/lib/view-store"
 import { Button } from "@/components/ui/button"
@@ -85,30 +85,12 @@ export function Navbar() {
         {/* CTAs */}
         <div className="flex items-center gap-2">
           <Button
-            variant="ghost"
-            size="sm"
-            className="hidden sm:flex gap-2"
-            onClick={() => (window.location.href = `tel:${lawyerProfile.PHONE.replace(/\s/g, "")}`)}
-          >
-            <Phone className="w-3.5 h-3.5" />
-            Call Now
-          </Button>
-          <Button
             size="sm"
             className="gap-2 bg-ink text-background hover:bg-ink-soft"
             onClick={() => handleNav("consult")}
           >
             Book Consultation
             <ArrowRight className="w-3.5 h-3.5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden sm:inline-flex"
-            onClick={() => setView("login")}
-            aria-label="Lawyer login"
-          >
-            <Lock className="w-4 h-4" />
           </Button>
           <Button
             variant="ghost"
@@ -146,9 +128,9 @@ export function Navbar() {
                   setOpen(false)
                   setView("login")
                 }}
-                className="text-left px-3 py-2.5 text-sm rounded-lg hover:bg-accent/10 flex items-center gap-2"
+                className="text-left px-3 py-2.5 text-sm rounded-lg hover:bg-accent/10"
               >
-                <Lock className="w-3.5 h-3.5" /> Lawyer Login
+                Lawyer Login
               </button>
             </div>
           </motion.div>

@@ -4,7 +4,6 @@ import { motion, useScroll, useTransform } from "framer-motion"
 import { useRef } from "react"
 import {
   ArrowRight,
-  Phone,
   Sparkles,
   ShieldCheck,
   Languages,
@@ -128,17 +127,6 @@ export function HeroSection() {
             >
               Book Consultation
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-12 px-6 glass border-accent/30 hover:border-accent/60 gap-2"
-              onClick={() =>
-                (window.location.href = `tel:${lawyerProfile.PHONE.replace(/\s/g, "")}`)
-              }
-            >
-              <Phone className="w-4 h-4 text-accent" />
-              Call Now
             </Button>
           </motion.div>
 

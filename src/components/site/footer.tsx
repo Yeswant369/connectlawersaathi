@@ -60,17 +60,6 @@ export function ContactCTA() {
                   Book Consultation
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="h-12 px-6 gap-2 border-background/20 text-background hover:bg-background/10 hover:text-background"
-                  onClick={() =>
-                    (window.location.href = `tel:${lawyerProfile.PHONE.replace(/\s/g, "")}`)
-                  }
-                >
-                  <Phone className="w-4 h-4" />
-                  {lawyerProfile.PHONE}
-                </Button>
               </div>
             </div>
 
