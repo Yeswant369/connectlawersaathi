@@ -19,6 +19,7 @@ import {
   Bot,
 } from "lucide-react"
 import { VoiceRecorder } from "./voice-recorder"
+import { CustomDropdown } from "./custom-dropdown"
 import {
   consultationSchema,
   legalCategories,
@@ -30,13 +31,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { VoiceWave } from "./ai-assistant-orb"
 import { useToast } from "@/hooks/use-toast"
@@ -132,10 +126,6 @@ export function ConsultationForm() {
         if (!json.ok) throw new Error(json.error || "Voice upload failed")
         setVoiceName(json.name)
         setValue("voiceNoteName", json.name)
-        toast({
-          title: "Voice note saved",
-          description: `${audio.durationSec}s recording attached`,
-        })
       } catch (e) {
         toast({
           title: "Could not save voice note",
@@ -393,21 +383,20 @@ export function ConsultationForm() {
                     <Label className="text-xs uppercase tracking-wide text-ink-soft">
                       Legal Category
                     </Label>
-                    <Select
-                      value={legalCategory}
-                      onValueChange={(v) => setValue("legalCategory", v, { shouldValidate: true })}
-                    >
-                      <SelectTrigger className="h-11 bg-background/60">
-                        <SelectValue placeholder="Select category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {legalCategories.map((c) => (
-                          <SelectItem key={c} value={c}>
-                            {c}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <CustomDropdown
+                      id="legalCategory"
+                      name="legalCategory"
+                      value={legalCategory ?? ""}
+                      onChange={(v) =>
+                        setValue("legalCategory", v, { shouldValidate: true })
+                      }
+                      options={legalCategories.map((c) => ({
+                        value: c,
+                        label: c,
+                      }))}
+                      placeholder="Select category"
+                      error={!!errors.legalCategory}
+                    />
                     {errors.legalCategory && (
                       <p className="text-xs text-destructive">
                         {errors.legalCategory.message}
