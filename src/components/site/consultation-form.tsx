@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, AnimatePresence } from "framer-motion"
-import { useState, useCallback } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
@@ -52,7 +52,13 @@ export function ConsultationForm() {
   const [success, setSuccess] = useState(false)
   const [docs, setDocs] = useState<UploadedFile[]>([])
   const [voiceName, setVoiceName] = useState<string | null>(null)
+  const [mounted, setMounted] = useState(false)
   const { toast } = useToast()
+
+  // Gate form rendering until after client mount to avoid SSR hydration
+  // mismatches caused by browser extensions (e.g. DuckDuckGo) that inject
+  // attributes onto form fields before React hydrates.
+  useEffect(() => setMounted(true), [])
 
   const {
     register,
@@ -230,6 +236,11 @@ export function ConsultationForm() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="glass-strong rounded-3xl p-6 sm:p-8 shadow-premium"
           >
+            {!mounted ? (
+              <div className="h-[480px] flex items-center justify-center">
+                <div className="w-6 h-6 rounded-full border-2 border-accent/30 border-t-accent animate-spin" />
+              </div>
+            ) : (
             <AnimatePresence mode="wait">
               {success ? (
                 <motion.div
@@ -544,6 +555,7 @@ export function ConsultationForm() {
                 </motion.form>
               )}
             </AnimatePresence>
+            )}
           </motion.div>
         </div>
       </div>
