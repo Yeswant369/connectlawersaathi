@@ -285,53 +285,56 @@
 }
 
 /* ── Consultation form — placeholder + border polish ──────────
-   - Light grey placeholder text (slightly dimmer than default)
-   - Slightly dimmer input text for a softer look
-   - Highlighted borders (gold-tinted, more visible)
-   - Stronger gold border on focus
+   - Very light placeholder text (low contrast, easy on the eye)
+   - Bright gold borders (high visibility at default state)
+   - Even brighter on hover, solid gold on focus
 */
 .consult-form input::placeholder,
 .consult-form textarea::placeholder {
-  color: oklch(0.62 0.01 70);
+  color: oklch(0.82 0.005 70);
   opacity: 1;
 }
 
 .consult-form input,
 .consult-form textarea {
   color: oklch(0.34 0.02 60);
-  border-color: oklch(0.78 0.13 75 / 0.35);
+  border: 2px solid oklch(0.78 0.13 75 / 0.75) !important;
 }
 
 .consult-form input:hover,
 .consult-form textarea:hover {
-  border-color: oklch(0.78 0.13 75 / 0.6);
+  border-color: oklch(0.78 0.13 75 / 0.95) !important;
 }
 
 .consult-form input:focus,
 .consult-form input:focus-visible,
 .consult-form textarea:focus,
 .consult-form textarea:focus-visible {
-  border-color: oklch(0.78 0.13 75) !important;
-  box-shadow: 0 0 0 3px oklch(0.78 0.13 75 / 0.18) !important;
+  border: 2.5px solid oklch(0.78 0.13 75) !important;
+  box-shadow: 0 0 0 3px oklch(0.78 0.13 75 / 0.22) !important;
   outline: none !important;
 }
 
 /* Dark mode adjustments */
 .dark .consult-form input::placeholder,
 .dark .consult-form textarea::placeholder {
-  color: oklch(0.55 0.02 70);
+  color: oklch(0.42 0.01 70);
 }
 .dark .consult-form input,
 .dark .consult-form textarea {
   color: oklch(0.78 0.01 75);
-  border-color: oklch(0.82 0.13 75 / 0.4);
+  border: 2px solid oklch(0.82 0.13 75 / 0.7) !important;
+}
+.dark .consult-form input:hover,
+.dark .consult-form textarea:hover {
+  border-color: oklch(0.82 0.13 75 / 0.95) !important;
 }
 .dark .consult-form input:focus,
 .dark .consult-form input:focus-visible,
 .dark .consult-form textarea:focus,
 .dark .consult-form textarea:focus-visible {
-  border-color: oklch(0.82 0.13 75) !important;
-  box-shadow: 0 0 0 3px oklch(0.82 0.13 75 / 0.22) !important;
+  border: 2.5px solid oklch(0.82 0.13 75) !important;
+  box-shadow: 0 0 0 3px oklch(0.82 0.13 75 / 0.28) !important;
   outline: none !important;
 }
 
