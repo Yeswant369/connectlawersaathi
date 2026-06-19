@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion"
 import {
-  Phone,
   Mail,
   MessageCircle,
   MapPin,
@@ -11,7 +10,6 @@ import {
 } from "lucide-react"
 import { lawyerProfile, lawyerInitials } from "@/lib/lawyer-profile"
 import { Button } from "@/components/ui/button"
-import { useViewStore } from "@/lib/view-store"
 
 export function ContactCTA() {
   return (
@@ -91,7 +89,6 @@ export function ContactCTA() {
 }
 
 export function Footer() {
-  const { setView } = useViewStore()
   return (
     <footer className="relative bg-ink text-background mt-auto">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-14">
@@ -120,7 +117,7 @@ export function Footer() {
                   {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}
                 </div>
                 <div className="text-[10px] uppercase tracking-[0.2em] text-background/50">
-                  {lawyerProfile.LAW_FIRM_NAME}
+                  TSP Legal Services
                 </div>
               </div>
             </div>
@@ -197,14 +194,6 @@ export function Footer() {
                   Book consultation
                 </button>
               </li>
-              <li>
-                <button
-                  onClick={() => setView("login")}
-                  className="hover:text-accent transition-colors"
-                >
-                  Lawyer login
-                </button>
-              </li>
             </ul>
           </div>
 
@@ -217,15 +206,6 @@ export function Footer() {
               <li className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-accent mt-0.5 shrink-0" />
                 <span>{lawyerProfile.OFFICE_ADDRESS}</span>
-              </li>
-              <li>
-                <a
-                  href={`tel:${lawyerProfile.PHONE.replace(/\s/g, "")}`}
-                  className="flex items-center gap-2 hover:text-accent transition-colors"
-                >
-                  <Phone className="w-3.5 h-3.5 text-accent" />
-                  {lawyerProfile.PHONE}
-                </a>
               </li>
               <li>
                 <a
@@ -250,7 +230,7 @@ export function Footer() {
 
         <div className="mt-10 pt-6 border-t border-background/10 flex flex-col sm:flex-row justify-between gap-3 text-[10px] text-background/40">
           <div>
-            © {new Date().getFullYear()} {lawyerProfile.LAW_FIRM_NAME}. All
+            © {new Date().getFullYear()} TSP Legal Services. All
             rights reserved.
           </div>
           <div className="flex gap-4">
