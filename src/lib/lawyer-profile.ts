@@ -17,13 +17,13 @@ export const lawyerProfile = {
   LOGO: "/logo/pk-monogram.png",
 
   // ── Contact ────────────────────────────────────────────────
-  PHONE: "+91 98765 43210",
-  WHATSAPP: "+91 98765 43210",
-  EMAIL: "contact@pavanikumariaassoc.in",
+  PHONE: "+91 9949152535",
+  WHATSAPP: "+91 9949152535",
+  EMAIL: "tejeswinipavani@gmail.com",
   OFFICE_ADDRESS:
     "Teja Complex, opp. Mangalagiri Court Building, beside Akhilandeswari Temple, Mangalagiri, Andhra Pradesh 522503",
   GOOGLE_MAPS_LINK:
-    "https://www.google.com/maps/search/?api=1&query=Mangalagiri+Court+Building",
+    "https://www.google.com/maps/search/?api=1&query=TSP+Legal+Services",
   CITY: "Mangalagiri, Andhra Pradesh",
 
   // ── Credentials ────────────────────────────────────────────

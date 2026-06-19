@@ -13,8 +13,8 @@ export const consultationSchema = z.object({
     .string()
     .min(20, "Please describe your case in at least 20 characters"),
   consultationType: z.enum(["phone", "video", "office"]),
-  preferredDate: z.string().min(1, "Pick a preferred date"),
-  preferredTime: z.string().min(1, "Pick a preferred time"),
+  preferredDate: z.string().optional().nullable(),
+  preferredTime: z.string().optional().nullable(),
   voiceNoteName: z.string().optional().nullable(),
   documents: z
     .array(

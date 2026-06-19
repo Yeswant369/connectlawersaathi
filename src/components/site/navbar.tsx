@@ -64,7 +64,7 @@ export function Navbar() {
               {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}
             </div>
             <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              Advocate · {lawyerProfile.CITY.split(",")[0]}
+              Advocate · High Court
             </div>
           </div>
         </button>

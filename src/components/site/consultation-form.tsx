@@ -8,8 +8,6 @@ import {
   Phone,
   Video,
   MapPin,
-  Calendar,
-  Clock,
   Upload,
   Mic,
   X,
@@ -24,7 +22,6 @@ import {
   consultationSchema,
   legalCategories,
   consultationTypes,
-  timeSlots,
   type ConsultationInput,
 } from "@/lib/consultation-schema"
 import { lawyerProfile } from "@/lib/lawyer-profile"
@@ -74,8 +71,6 @@ export function ConsultationForm() {
       legalCategory: "",
       caseDescription: "",
       consultationType: "phone",
-      preferredDate: "",
-      preferredTime: "",
       documents: [],
       voiceNoteName: null,
     },
@@ -83,8 +78,6 @@ export function ConsultationForm() {
 
   const consultationType = watch("consultationType")
   const legalCategory = watch("legalCategory")
-  const preferredDate = watch("preferredDate")
-  const preferredTime = watch("preferredTime")
 
   const onUpload = useCallback(
     async (files: FileList | null, kind: "document" | "voice") => {
@@ -149,8 +142,6 @@ export function ConsultationForm() {
       setSubmitting(false)
     }
   }
-
-  const today = new Date().toISOString().slice(0, 10)
 
   return (
     <section id="consult" className="relative py-24 sm:py-32">
@@ -438,52 +429,6 @@ export function ConsultationForm() {
                         )
                       })}
                     </RadioGroup>
-                  </div>
-
-                  {/* Date + time */}
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="preferredDate" className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
-                        <Calendar className="w-3 h-3" /> Preferred Date
-                      </Label>
-                      <Input
-                        id="preferredDate"
-                        type="date"
-                        min={today}
-                        className="h-11 bg-background/60"
-                        {...register("preferredDate")}
-                      />
-                      {errors.preferredDate && (
-                        <p className="text-xs text-destructive">
-                          {errors.preferredDate.message}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
-                        <Clock className="w-3 h-3" /> Preferred Time
-                      </Label>
-                      <Select
-                        value={preferredTime}
-                        onValueChange={(v) => setValue("preferredTime", v, { shouldValidate: true })}
-                      >
-                        <SelectTrigger className="h-11 bg-background/60">
-                          <SelectValue placeholder="Select time" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {timeSlots.map((t) => (
-                            <SelectItem key={t} value={t}>
-                              {t}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {errors.preferredTime && (
-                        <p className="text-xs text-destructive">
-                          {errors.preferredTime.message}
-                        </p>
-                      )}
-                    </div>
                   </div>
 
                   {/* Uploads */}
