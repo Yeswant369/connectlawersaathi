@@ -26,7 +26,7 @@ export const consultationSchema = z.object({
         type: z.string(),
       }),
     )
-    .min(1, "Please upload at least one PDF document"),
+    .min(1, "Please upload at least one document"),
 })
 
 export type ConsultationInput = z.infer<typeof consultationSchema>

@@ -83,22 +83,8 @@ export function ConsultationForm() {
   const onUpload = useCallback(
     async (files: FileList | null) => {
       if (!files || files.length === 0) return
-      // Validate every selected file is a PDF — reject non-PDF files
-      const pdfFiles = Array.from(files).filter(
-        (f) =>
-          f.type === "application/pdf" ||
-          f.name.toLowerCase().endsWith(".pdf"),
-      )
-      if (pdfFiles.length === 0) {
-        toast({
-          title: "Only PDF files allowed",
-          description: "Please upload your document in PDF format.",
-          variant: "destructive",
-        })
-        return
-      }
-      // Upload the first PDF (single-file picker pattern)
-      const file = pdfFiles[0]
+      // Upload the first selected file (any format — PDF, images, docs)
+      const file = files[0]
       try {
         const fd = new FormData()
         fd.append("file", file)
@@ -427,7 +413,7 @@ export function ConsultationForm() {
                       id="caseDescription"
                       rows={4}
                       placeholder="Enter your case description — what happened, what you need help with, and any deadlines..."
-                      className="bg-background/60 resize-none"
+                      className="bg-background/60 resize-y min-h-[120px] field-sizing-content"
                       suppressHydrationWarning
                       {...register("caseDescription")}
                     />
@@ -510,13 +496,13 @@ export function ConsultationForm() {
                       <div className="border border-dashed border-border rounded-xl p-3 text-center hover:border-accent/50 transition-colors bg-background/60">
                         <span className="text-xs text-muted-foreground">
                           {docs.length > 0
-                            ? `${docs.length} PDF file(s) attached`
-                            : "Tap to upload PDF document"}
+                            ? `${docs.length} file(s) attached`
+                            : "Tap to upload PDF / image / document"}
                         </span>
                       </div>
                       <input
                         type="file"
-                        accept="application/pdf,.pdf"
+                        accept=".pdf,image/*,.doc,.docx,.txt,.rtf"
                         multiple
                         className="hidden"
                         onChange={(e) => onUpload(e.target.files)}

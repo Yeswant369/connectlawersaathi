@@ -299,6 +299,32 @@
 .consult-form textarea {
   color: oklch(0.34 0.02 60);
   border: 2px solid oklch(0.78 0.13 75 / 0.75) !important;
+  /* Allow long content to wrap to a new line instead of overflowing */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Textarea: explicit multi-line wrapping + auto-grow */
+.consult-form textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Inputs: prevent horizontal overflow on long single-line values */
+.consult-form input[type="text"],
+.consult-form input[type="email"],
+.consult-form input[type="tel"] {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Labels and error messages: wrap gracefully */
+.consult-form label,
+.consult-form p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .consult-form input:hover,
