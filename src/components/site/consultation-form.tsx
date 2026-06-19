@@ -308,7 +308,7 @@ export function ConsultationForm() {
                       </Label>
                       <Input
                         id="fullName"
-                        placeholder="e.g. Rajesh Kumar"
+                        placeholder="Enter your name"
                         className="h-11 bg-background/60"
                         suppressHydrationWarning
                         {...register("fullName")}
@@ -325,7 +325,7 @@ export function ConsultationForm() {
                       </Label>
                       <Input
                         id="phone"
-                        placeholder="+91 98765 43210"
+                        placeholder="Enter your phone number"
                         className="h-11 bg-background/60"
                         suppressHydrationWarning
                         {...register("phone")}
@@ -347,7 +347,7 @@ export function ConsultationForm() {
                       <Input
                         id="email"
                         type="email"
-                        placeholder="you@email.com"
+                        placeholder="Enter your email address"
                         className="h-11 bg-background/60"
                         suppressHydrationWarning
                         {...register("email")}
@@ -364,7 +364,7 @@ export function ConsultationForm() {
                       </Label>
                       <Input
                         id="city"
-                        placeholder="e.g. Vijayawada"
+                        placeholder="Enter your city"
                         className="h-11 bg-background/60"
                         suppressHydrationWarning
                         {...register("city")}
@@ -411,7 +411,7 @@ export function ConsultationForm() {
                     <Textarea
                       id="caseDescription"
                       rows={4}
-                      placeholder="Briefly describe what happened, what you need help with, and any deadlines..."
+                      placeholder="Enter your case description — what happened, what you need help with, and any deadlines..."
                       className="bg-background/60 resize-none"
                       suppressHydrationWarning
                       {...register("caseDescription")}
