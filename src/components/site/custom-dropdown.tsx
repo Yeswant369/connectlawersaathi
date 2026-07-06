@@ -19,6 +19,7 @@ interface CustomDropdownProps {
   error?: boolean
   id?: string
   name?: string
+  disabledValues?: string[]
 }
 
 /**
@@ -37,6 +38,7 @@ export function CustomDropdown({
   error,
   id,
   name,
+  disabledValues,
 }: CustomDropdownProps) {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -105,7 +107,7 @@ export function CustomDropdown({
           "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
           error
             ? "border-destructive"
-            : "border-input hover:border-accent/40",
+            : "border-input hover:border-accent/40 hover:bg-accent/10 active:border-accent/60 active:bg-accent/10 focus:bg-accent/10 focus:border-accent/40",
           open && "border-ring ring-ring/50 ring-[3px]",
         )}
       >
@@ -150,24 +152,30 @@ export function CustomDropdown({
             ) : (
               options.map((opt) => {
                 const isSelected = opt.value === value
+                const isDisabled = disabledValues?.includes(opt.value)
                 return (
                   <button
                     key={opt.value}
                     type="button"
                     role="option"
+                    disabled={isDisabled}
                     aria-selected={isSelected}
-                    onClick={() => handleSelect(opt.value)}
+                    onClick={() => !isDisabled && handleSelect(opt.value)}
                     className={cn(
-                      "relative flex w-full cursor-pointer items-center gap-2 rounded-sm py-2 pr-8 pl-3 text-left text-sm outline-none transition-colors",
-                      isSelected
-                        ? "bg-accent/15 text-ink font-medium"
-                        : "text-ink-soft hover:bg-accent/10 hover:text-ink",
+                      "relative flex w-full cursor-pointer items-center gap-2 rounded-md py-2.5 pr-8 pl-4 text-left text-sm outline-none transition-colors",
+                      isDisabled
+                        ? "bg-red-500/15 text-red-600 dark:bg-red-950/30 dark:text-red-400 border border-red-500/20 cursor-not-allowed opacity-90"
+                        : isSelected
+                        ? "bg-accent text-accent-foreground font-semibold"
+                        : "text-ink-soft hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground",
                     )}
                   >
-                    <span className="flex-1 truncate">{opt.label}</span>
-                    {isSelected && (
+                    <span className="flex-1 truncate">
+                      {opt.label} {isDisabled && " (Booked)"}
+                    </span>
+                    {isSelected && !isDisabled && (
                       <span className="absolute right-2 flex size-4 items-center justify-center">
-                        <Check className="size-4 text-accent" />
+                        <Check className="size-4 text-accent-foreground" />
                       </span>
                     )}
                   </button>

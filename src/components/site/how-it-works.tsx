@@ -21,25 +21,25 @@ const STEPS = [
   {
     n: "02",
     icon: Bot,
-    title: "AI assistant contacts you",
+    title: "Choose your advocate",
     body:
-      "Nyaya, our AI legal assistant, calls you back within minutes. She confirms the legal category, captures missing context, and checks availability.",
-    accent: "Nyaya · AI intake",
+      "Browse verified advocates in the directory, compare practice areas and consultation fees, and pick the one that fits your matter.",
+    accent: "Verified directory",
   },
   {
     n: "03",
     icon: CalendarCheck,
-    title: "Consultation is scheduled",
+    title: "Your consultation is confirmed",
     body:
-      "Pick from offered slots — phone, video, or office visit. You get an instant SMS + email confirmation with all the details.",
-    accent: "Slot confirmed",
+      "Pick a preferred time and mode — phone, video, or office visit. Your request is logged and you get an email confirmation with all the details.",
+    accent: "Confirmed by email",
   },
   {
     n: "04",
     icon: Scale,
-    title: "Speak directly with the lawyer",
+    title: "Speak directly with your advocate",
     body:
-      "Your consultation happens with Advocate Pavani Kumari — not a paralegal, not a junior. Get sharp, actionable legal guidance.",
+      "Your consultation happens with the advocate you chose — not a call centre. Get sharp, actionable legal guidance.",
     accent: "Direct lawyer access",
   },
 ] as const

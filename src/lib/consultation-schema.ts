@@ -1,11 +1,15 @@
 import { z } from "zod"
 
 export const consultationSchema = z.object({
+  lawyerId: z.string().uuid("Please select a lawyer"),
+  lawyerName: z.string().optional(),
   fullName: z.string().min(2, "Please enter your full name"),
   phone: z
     .string()
-    .min(10, "Enter a valid 10-digit phone number")
-    .regex(/^[+\d\s-]+$/, "Phone contains invalid characters"),
+    .refine(
+      (val) => /^[6-9]\d{9}$/.test(val) || /^\+91\s?[6-9]\d{9}$/.test(val),
+      "Please enter a valid 10-digit Indian mobile number"
+    ),
   email: z.string().email("Enter a valid email"),
   city: z.string().min(2, "Enter your city"),
   legalCategory: z.string().min(1, "Select a legal category"),
@@ -13,8 +17,8 @@ export const consultationSchema = z.object({
     .string()
     .min(20, "Please describe your case in at least 20 characters"),
   consultationType: z.enum(["phone", "video", "office"]),
-  preferredDate: z.string().optional().nullable(),
-  preferredTime: z.string().optional().nullable(),
+  preferredDate: z.string().min(1, "Please select a preferred date"),
+  preferredTime: z.string().min(1, "Please select a preferred time"),
   voiceNoteName: z
     .string()
     .min(1, "Please record a voice note describing your case"),
@@ -24,6 +28,11 @@ export const consultationSchema = z.object({
         name: z.string(),
         size: z.number(),
         type: z.string(),
+        url: z.string().optional(),
+        file_name: z.string().optional(),
+        file_url: z.string().optional(),
+        file_type: z.string().optional(),
+        created_at: z.string().optional(),
       }),
     )
     .min(1, "Please upload at least one document"),

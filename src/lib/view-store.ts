@@ -2,7 +2,7 @@
 
 import { create } from "zustand"
 
-export type SiteView = "home" | "login" | "dashboard"
+export type SiteView = "home"
 
 interface ViewState {
   view: SiteView

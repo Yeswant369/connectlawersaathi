@@ -47,7 +47,7 @@ export function FaqSection() {
           </h2>
           <p className="mt-4 text-base text-muted-foreground max-w-xl mx-auto">
             Straight answers to the questions clients ask most. Still unsure?
-            Submit the form and Nyaya will clarify on the callback.
+            Submit the form and your advocate will clarify at your consultation.
           </p>
         </motion.div>
 
@@ -105,7 +105,7 @@ export function FaqSection() {
             className="glass border-accent/30 hover:border-accent/60 gap-2 h-12 px-6 group"
             onClick={scrollToConsult}
           >
-            Ask Nyaya directly
+            Book a consultation
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </Button>
         </motion.div>

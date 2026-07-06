@@ -24,34 +24,37 @@ const jetbrains = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://pavani-legal.in"),
-  title: `${lawyerProfile.LAWYER_NAME} — ${lawyerProfile.TAGLINE}`,
-  description: `Speak with an experienced lawyer without the wait. ${lawyerProfile.LAWYER_NAME} in ${lawyerProfile.CITY}. ${lawyerProfile.PRACTICE_AREAS.map((p) => p.title).join(", ")}.`,
+  ...(process.env.NEXT_PUBLIC_APP_URL
+    ? { metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL) }
+    : {}),
+  title: `${lawyerProfile.LAW_FIRM_NAME} — ${lawyerProfile.TAGLINE}`,
+  description: `Find and book a consultation with a verified advocate. Compare practice areas and fees, then book online. ${lawyerProfile.PRACTICE_AREAS.map((p) => p.title).join(", ")}.`,
   keywords: [
-    lawyerProfile.LAWYER_NAME,
-    "lawyer",
-    lawyerProfile.CITY,
+    lawyerProfile.LAW_FIRM_NAME,
+    "lawyer directory",
+    "book a lawyer",
     "legal consultation",
     "advocate",
     ...lawyerProfile.PRACTICE_AREAS.map((p) => p.title),
   ],
-  authors: [{ name: lawyerProfile.LAWYER_NAME }],
+  authors: [{ name: lawyerProfile.LAW_FIRM_NAME }],
   openGraph: {
-    title: `${lawyerProfile.LAWYER_NAME} — ${lawyerProfile.TAGLINE}`,
-    description: `Book a consultation in ${lawyerProfile.CITY}. AI-assisted intake, multilingual counsel, sharp drafting.`,
+    title: `${lawyerProfile.LAW_FIRM_NAME} — ${lawyerProfile.TAGLINE}`,
+    description:
+      "Find and book a verified advocate. Multilingual counsel, transparent fees, secure and confidential intake.",
     type: "website",
     locale: "en_IN",
-    images: [{ url: "/og-image.png", width: 1344, height: 768, alt: lawyerProfile.LAWYER_NAME }],
+    images: [{ url: "/og-image.png", width: 1344, height: 768, alt: lawyerProfile.LAW_FIRM_NAME }],
   },
   twitter: {
     card: "summary_large_image",
-    title: lawyerProfile.LAWYER_NAME,
+    title: lawyerProfile.LAW_FIRM_NAME,
     description: lawyerProfile.TAGLINE,
     images: ["/og-image.png"],
   },
   icons: {
-    icon: lawyerProfile.LOGO || "/logo/pk-monogram.png",
-    apple: lawyerProfile.LOGO || "/logo/pk-monogram.png",
+    icon: lawyerProfile.LOGO || "/logo.svg",
+    apple: lawyerProfile.LOGO || "/logo.svg",
   },
 }
 

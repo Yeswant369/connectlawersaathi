@@ -2,50 +2,45 @@
 
 import { motion } from "framer-motion"
 import {
-  Award,
-  Briefcase,
+  BadgeCheck,
   Layers,
   Languages,
-  Calendar,
-  MapPin,
+  Clock,
   ShieldCheck,
+  CalendarCheck,
 } from "lucide-react"
 import { lawyerProfile } from "@/lib/lawyer-profile"
-import { AnimatedCounter } from "./animated-counter"
 
-const STATS = [
+const VALUE_PROPS = [
   {
-    icon: Award,
-    label: "Years of Practice",
-    value: lawyerProfile.TRUST_STATS.yearsExperience,
-    suffix: "+",
-  },
-  {
-    icon: Briefcase,
-    label: "Cases Handled",
-    value: lawyerProfile.TRUST_STATS.casesHandled,
-    suffix: "+",
+    icon: BadgeCheck,
+    label: "Verified advocates",
+    sub: "Every listed advocate is Bar Council registered",
   },
   {
     icon: Layers,
-    label: "Practice Areas",
-    value: lawyerProfile.TRUST_STATS.practiceAreas,
+    label: `${lawyerProfile.PRACTICE_AREAS.length} practice areas`,
+    sub: "Focused expertise across common legal matters",
   },
   {
     icon: Languages,
-    label: "Languages Spoken",
-    value: lawyerProfile.TRUST_STATS.languages,
-  },
-  {
-    icon: Calendar,
-    label: "Consultations / Week",
-    value: 28,
+    label: "Multilingual counsel",
+    sub: lawyerProfile.LANGUAGES.join(" · "),
   },
   {
     icon: ShieldCheck,
-    label: "Success Rate",
-    value: lawyerProfile.TRUST_STATS.successRate,
-    suffix: "%",
+    label: "Secure & confidential",
+    sub: "Encrypted intake, shared only with your advocate",
+  },
+  {
+    icon: CalendarCheck,
+    label: "Book in minutes",
+    sub: "Submit once, get confirmed by email",
+  },
+  {
+    icon: Clock,
+    label: "Transparent fees",
+    sub: "Consultation cost shown before you book",
   },
 ]
 
@@ -70,18 +65,15 @@ export function TrustSection() {
             <span className="text-gradient-gold">Powered by precision.</span>
           </h2>
           <p className="mt-4 text-base text-muted-foreground max-w-xl">
-            {lawyerProfile.LAWYER_NAME} brings{" "}
-            {lawyerProfile.TRUST_STATS.yearsExperience}+ years of focused
-            litigation experience across {lawyerProfile.PRACTICE_AREAS.length}{" "}
-            practice areas, with a track record of{" "}
-            {lawyerProfile.TRUST_STATS.casesHandled}+ matters handled and a{" "}
-            {lawyerProfile.TRUST_STATS.successRate}% resolution rate.
+            Connect with verified advocates across {lawyerProfile.PRACTICE_AREAS.length}{" "}
+            practice areas, compare their expertise, and book a consultation —
+            with secure, confidential intake from the first message.
           </p>
         </motion.div>
 
-        {/* Stats grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {STATS.map((s, i) => (
+        {/* Value props grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {VALUE_PROPS.map((s, i) => (
             <motion.div
               key={s.label}
               initial={{ opacity: 0, y: 20 }}
@@ -89,22 +81,24 @@ export function TrustSection() {
               viewport={{ once: true, amount: 0.5 }}
               transition={{ duration: 0.5, delay: i * 0.06 }}
               whileHover={{ y: -4 }}
-              className="glass rounded-2xl p-5 text-center hover:shadow-premium transition-shadow group"
+              className="glass rounded-2xl p-6 hover:shadow-premium transition-shadow group flex items-start gap-4"
             >
-              <div className="w-10 h-10 mx-auto rounded-xl bg-accent/10 flex items-center justify-center mb-3 group-hover:bg-accent/20 transition-colors">
+              <div className="w-11 h-11 rounded-xl bg-accent/10 flex items-center justify-center shrink-0 group-hover:bg-accent/20 transition-colors">
                 <s.icon className="w-5 h-5 text-accent" />
               </div>
-              <div className="text-3xl font-serif-display text-ink">
-                <AnimatedCounter value={s.value} suffix={s.suffix ?? ""} />
-              </div>
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground mt-1">
-                {s.label}
+              <div>
+                <div className="text-base font-serif-display text-ink">
+                  {s.label}
+                </div>
+                <div className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                  {s.sub}
+                </div>
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Location / availability strip */}
+        {/* Availability strip */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -114,23 +108,15 @@ export function TrustSection() {
         >
           <div className="flex items-start gap-4">
             <div className="w-11 h-11 rounded-xl bg-ink flex items-center justify-center shrink-0">
-              <MapPin className="w-5 h-5 text-accent" />
+              <BadgeCheck className="w-5 h-5 text-accent" />
             </div>
             <div>
               <div className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1">
-                Office
+                Verified directory
               </div>
               <div className="text-sm font-medium text-ink leading-snug">
-                {lawyerProfile.OFFICE_ADDRESS}
+                Choose from Bar Council registered advocates
               </div>
-              <a
-                href={lawyerProfile.GOOGLE_MAPS_LINK}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs text-accent hover:underline mt-1 inline-block"
-              >
-                Open in Google Maps →
-              </a>
             </div>
           </div>
 
@@ -146,24 +132,24 @@ export function TrustSection() {
                 {lawyerProfile.LANGUAGES.join(" · ")}
               </div>
               <div className="text-xs text-muted-foreground mt-1">
-                Drafting &amp; representation in all four
+                Drafting &amp; representation available
               </div>
             </div>
           </div>
 
           <div className="flex items-start gap-4">
             <div className="w-11 h-11 rounded-xl bg-ink flex items-center justify-center shrink-0">
-              <Calendar className="w-5 h-5 text-accent" />
+              <CalendarCheck className="w-5 h-5 text-accent" />
             </div>
             <div>
               <div className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1">
-                Consultation
+                Booking
               </div>
               <div className="text-sm font-medium text-ink leading-snug">
-                {lawyerProfile.CONSULTATION_FEE}
+                Submit once, confirmed by email
               </div>
               <div className="text-xs text-muted-foreground mt-1">
-                Mon–Sat · 9 AM – 7 PM IST
+                Fees shown per advocate before you book
               </div>
             </div>
           </div>

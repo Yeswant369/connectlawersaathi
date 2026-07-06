@@ -16,10 +16,15 @@ import {
   Loader2,
   FileText,
   ShieldCheck,
-  Bot,
+  Calendar as CalendarIcon,
+  Clock,
+  Scale,
+  Building2,
+  Check,
 } from "lucide-react"
 import { VoiceRecorder } from "./voice-recorder"
 import { CustomDropdown } from "./custom-dropdown"
+import { CustomDatePicker } from "./custom-date-picker"
 import {
   consultationSchema,
   legalCategories,
@@ -32,7 +37,6 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { VoiceWave } from "./ai-assistant-orb"
 import { useToast } from "@/hooks/use-toast"
 
 interface UploadedFile {
@@ -42,18 +46,49 @@ interface UploadedFile {
   url?: string
 }
 
+interface DirectoryLawyer {
+  id: string
+  name: string
+  firm: string | null
+  title: string | null
+  city: string | null
+  specialization: string | null
+  practiceAreas: string[] | null
+  portraitUrl: string | null
+}
+
 export function ConsultationForm() {
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [docs, setDocs] = useState<UploadedFile[]>([])
   const [voiceName, setVoiceName] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [lawyers, setLawyers] = useState<DirectoryLawyer[]>([])
+  const [loadingLawyers, setLoadingLawyers] = useState(true)
   const { toast } = useToast()
 
   // Gate form rendering until after client mount to avoid SSR hydration
   // mismatches caused by browser extensions (e.g. DuckDuckGo) that inject
   // attributes onto form fields before React hydrates.
   useEffect(() => setMounted(true), [])
+
+  // Load the public lawyer directory.
+  useEffect(() => {
+    const loadLawyers = async () => {
+      try {
+        const res = await fetch("/api/lawyers")
+        const data = await res.json()
+        if (data && Array.isArray(data.lawyers)) {
+          setLawyers(data.lawyers)
+        }
+      } catch (err) {
+        console.error("Failed to load lawyers:", err)
+      } finally {
+        setLoadingLawyers(false)
+      }
+    }
+    loadLawyers()
+  }, [])
 
   const {
     register,
@@ -65,6 +100,8 @@ export function ConsultationForm() {
   } = useForm<ConsultationInput>({
     resolver: zodResolver(consultationSchema),
     defaultValues: {
+      lawyerId: "",
+      lawyerName: "",
       fullName: "",
       phone: "",
       email: "",
@@ -72,6 +109,8 @@ export function ConsultationForm() {
       legalCategory: "",
       caseDescription: "",
       consultationType: "phone",
+      preferredDate: "",
+      preferredTime: "",
       documents: [],
       voiceNoteName: "",
     },
@@ -79,27 +118,76 @@ export function ConsultationForm() {
 
   const consultationType = watch("consultationType")
   const legalCategory = watch("legalCategory")
+  const preferredDate = watch("preferredDate")
+  const preferredTime = watch("preferredTime")
+  const lawyerId = watch("lawyerId")
 
+  const selectedLawyer = lawyers.find((l) => l.id === lawyerId)
+
+  const [availableSlots, setAvailableSlots] = useState<string[]>([])
+  const [loadingSlots, setLoadingSlots] = useState(false)
+
+  // Fetch availability whenever BOTH a lawyer and a date are selected.
+  useEffect(() => {
+    if (!lawyerId || !preferredDate) {
+      setAvailableSlots([])
+      return
+    }
+    let cancelled = false
+    const loadAvailability = async () => {
+      setLoadingSlots(true)
+      try {
+        const res = await fetch(
+          `/api/availability?lawyerId=${encodeURIComponent(lawyerId)}&date=${encodeURIComponent(preferredDate)}`,
+        )
+        const data = await res.json()
+        if (!cancelled && data && Array.isArray(data.slots)) {
+          setAvailableSlots(data.slots)
+        }
+      } catch (err) {
+        console.error("Failed to load availability:", err)
+        if (!cancelled) setAvailableSlots([])
+      } finally {
+        if (!cancelled) setLoadingSlots(false)
+      }
+    }
+    loadAvailability()
+    return () => {
+      cancelled = true
+    }
+  }, [lawyerId, preferredDate])
+
+  // Clear a chosen time if it's no longer among the available slots.
+  useEffect(() => {
+    if (preferredTime && !availableSlots.includes(preferredTime)) {
+      setValue("preferredTime", "", { shouldValidate: true })
+    }
+  }, [availableSlots, preferredTime, setValue])
   const onUpload = useCallback(
     async (files: FileList | null) => {
       if (!files || files.length === 0) return
-      // Upload the first selected file (any format — PDF, images, docs)
       const file = files[0]
       try {
         const fd = new FormData()
         fd.append("file", file)
-        fd.append("kind", "document")
         const res = await fetch("/api/upload", { method: "POST", body: fd })
         const json = await res.json()
         if (!json.ok) throw new Error(json.error || "Upload failed")
-        setDocs((prev) => [
-          ...prev,
-          { name: json.name, size: json.size, type: json.type, url: json.url },
-        ])
-        setValue("documents", [
-          ...(docs ?? []),
-          { name: json.name, size: json.size, type: json.type },
-        ])
+        
+        const newDoc = {
+          name: json.name,
+          size: json.size,
+          type: json.type,
+          url: json.url,
+          file_name: json.name,
+          file_url: json.url,
+          file_type: json.type,
+          created_at: json.uploadedAt,
+        }
+        
+        setDocs((prev) => [...prev, newDoc])
+        setValue("documents", [...(docs ?? []), newDoc])
+        
         toast({
           title: "Document added",
           description: json.name,
@@ -115,23 +203,18 @@ export function ConsultationForm() {
     [docs, setValue, toast],
   )
 
-  // Handle voice recording completion — uploads the blob silently.
-  // No toast notification on success or failure (per request);
-  // the inline recorder UI itself shows the recorded state.
   const handleVoiceComplete = useCallback(
     async (audio: { blob: Blob; url: string; durationSec: number; name: string }) => {
       try {
         const fd = new FormData()
         fd.append("file", audio.blob, audio.name)
-        fd.append("kind", "voice")
         const res = await fetch("/api/upload", { method: "POST", body: fd })
         const json = await res.json()
         if (!json.ok) throw new Error(json.error || "Voice upload failed")
         setVoiceName(json.name)
-        setValue("voiceNoteName", json.name)
+        setValue("voiceNoteName", json.url)
       } catch {
-        // Silently ignore — the inline recorder UI already shows the
-        // recording is available for playback. The voice note is optional.
+        // Silently ignore
       }
     },
     [setValue],
@@ -145,10 +228,12 @@ export function ConsultationForm() {
   const onSubmit = async (data: ConsultationInput) => {
     setSubmitting(true)
     try {
+      const cleanPhone = data.phone.trim().replace(/^(\+91\s*)/, "")
+      const formattedPhone = `+91 ${cleanPhone}`
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, documents: docs }),
+        body: JSON.stringify({ ...data, phone: formattedPhone, documents: docs }),
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error || "Submission failed")
@@ -199,31 +284,30 @@ export function ConsultationForm() {
               <span className="text-gradient-gold">now.</span>
             </h2>
             <p className="mt-4 text-base text-muted-foreground">
-              Fill the form. Within minutes, {lawyerProfile.VOICE_AGENT.name}{" "}
-              will call you to confirm your slot with{" "}
-              {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}.
+              Choose your advocate, pick an available slot, and share your case.
+              You&rsquo;ll get an instant email confirmation — and a reminder the
+              day before your consultation.
             </p>
 
-            {/* Voice agent preview */}
+            {/* What happens next */}
             <div className="mt-6 glass rounded-2xl p-5">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-ink flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-accent" />
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-ink">
-                    {lawyerProfile.VOICE_AGENT.name}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground">
-                    AI legal assistant · {lawyerProfile.LANGUAGES.length}{" "}
-                    languages
-                  </div>
-                </div>
+              <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-3">
+                What happens next
               </div>
-              <VoiceWave bars={28} className="h-8" />
-              <p className="mt-3 text-xs text-muted-foreground italic">
-                &ldquo;{lawyerProfile.VOICE_AGENT.intro}&rdquo;
-              </p>
+              <ol className="space-y-3">
+                {[
+                  { icon: CheckCircle2, label: "We confirm your request by email right away." },
+                  { icon: FileText, label: "Your advocate reviews your case, documents and voice note." },
+                  { icon: ShieldCheck, label: "You get a reminder the day before your appointment." },
+                ].map((s, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <div className="w-7 h-7 shrink-0 rounded-lg bg-ink flex items-center justify-center">
+                      <s.icon className="w-3.5 h-3.5 text-accent" />
+                    </div>
+                    <span className="text-sm text-muted-foreground">{s.label}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
 
             {/* Trust strip */}
@@ -280,10 +364,10 @@ export function ConsultationForm() {
                     You&rsquo;re in good hands.
                   </h3>
                   <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-6">
-                    Your request has been logged. {lawyerProfile.VOICE_AGENT.name}{" "}
-                    will call you shortly to confirm your consultation slot.
+                    Your consultation request has been sent. Check your email for a
+                    confirmation — you&rsquo;ll also get a reminder before your
+                    appointment.
                   </p>
-                  <VoiceWave bars={20} className="h-6 mb-6 opacity-70" />
                   <Button
                     variant="outline"
                     onClick={() => setSuccess(false)}
@@ -301,6 +385,116 @@ export function ConsultationForm() {
                   onSubmit={handleSubmit(onSubmit)}
                   className="consult-form space-y-5"
                 >
+                  {/* Step 1 — Choose your lawyer */}
+                  <div className="space-y-2.5">
+                    <Label className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
+                      <Scale className="w-3.5 h-3.5 text-ink-soft" /> Choose Your Lawyer{" "}
+                      <span className="text-destructive ml-0.5">*</span>
+                    </Label>
+
+                    {loadingLawyers ? (
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        {[0, 1].map((i) => (
+                          <div
+                            key={i}
+                            className="h-[76px] rounded-xl border border-border bg-background/60 animate-pulse"
+                          />
+                        ))}
+                      </div>
+                    ) : lawyers.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-border bg-background/60 p-4 text-center text-xs text-muted-foreground">
+                        No lawyers are currently available for booking. Please check
+                        back soon.
+                      </div>
+                    ) : (
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        {lawyers.map((l) => {
+                          const active = lawyerId === l.id
+                          return (
+                            <button
+                              key={l.id}
+                              type="button"
+                              onClick={() => {
+                                setValue("lawyerId", l.id, { shouldValidate: true })
+                                setValue("lawyerName", l.name)
+                              }}
+                              className={`relative text-left rounded-xl border p-3 flex items-center gap-3 transition-all ${
+                                active
+                                  ? "border-accent bg-accent/10 shadow-gold-glow"
+                                  : "border-border hover:border-accent/40 bg-background/60"
+                              }`}
+                            >
+                              <div className="relative w-11 h-11 shrink-0 rounded-lg overflow-hidden ring-1 ring-accent/20 bg-ink flex items-center justify-center">
+                                {l.portraitUrl ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={l.portraitUrl}
+                                    alt={l.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <span className="text-[11px] font-serif-display text-gradient-gold">
+                                    {l.name
+                                      .replace(/Advocate\s+/i, "")
+                                      .split(" ")
+                                      .map((w) => w[0])
+                                      .slice(0, 2)
+                                      .join("")
+                                      .toUpperCase()}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-sm font-semibold text-ink truncate">
+                                  {l.name}
+                                </div>
+                                {(l.firm || l.title) && (
+                                  <div className="text-[11px] text-muted-foreground truncate flex items-center gap-1">
+                                    <Building2 className="w-3 h-3 shrink-0 text-accent" />
+                                    {l.firm || l.title}
+                                  </div>
+                                )}
+                                {(l.specialization || l.city) && (
+                                  <div className="text-[10px] text-muted-foreground truncate">
+                                    {[l.specialization, l.city]
+                                      .filter(Boolean)
+                                      .join(" · ")}
+                                  </div>
+                                )}
+                              </div>
+                              {active && (
+                                <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-accent flex items-center justify-center">
+                                  <Check className="w-3 h-3 text-accent-foreground" />
+                                </span>
+                              )}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                    {errors.lawyerId && (
+                      <p className="text-xs text-destructive">
+                        {errors.lawyerId.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {selectedLawyer && (
+                    <div className="flex items-center gap-2 rounded-xl bg-ink/5 border border-accent/20 px-3 py-2 text-xs text-ink">
+                      <Scale className="w-3.5 h-3.5 text-accent shrink-0" />
+                      <span>
+                        Booking with{" "}
+                        <span className="font-semibold">{selectedLawyer.name}</span>
+                        {selectedLawyer.firm && (
+                          <span className="text-muted-foreground">
+                            {" "}
+                            · {selectedLawyer.firm}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  )}
+
                   {/* Row 1 */}
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
@@ -324,13 +518,20 @@ export function ConsultationForm() {
                       <Label htmlFor="phone" className="text-xs uppercase tracking-wide text-ink-soft">
                         Phone Number <span className="text-destructive ml-0.5">*</span>
                       </Label>
-                      <Input
-                        id="phone"
-                        placeholder="Enter your phone number"
-                        className="h-11 bg-background/60"
-                        suppressHydrationWarning
-                        {...register("phone")}
-                      />
+                      <div className="relative flex items-center">
+                        <span className="absolute left-3 text-sm text-ink-soft select-none font-medium">
+                          +91&nbsp;
+                        </span>
+                        <Input
+                          id="phone"
+                          type="tel"
+                          maxLength={10}
+                          placeholder="Enter 10-digit number"
+                          className="h-11 bg-background/60 pl-12"
+                          suppressHydrationWarning
+                          {...register("phone")}
+                        />
+                      </div>
                       {errors.phone && (
                         <p className="text-xs text-destructive">
                           {errors.phone.message}
@@ -462,6 +663,83 @@ export function ConsultationForm() {
                         )
                       })}
                     </RadioGroup>
+                  </div>
+
+                  {/* Date & Time Row — requires a lawyer to be selected first */}
+                  <div className="space-y-2">
+                    {!lawyerId && (
+                      <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                        <Scale className="w-3 h-3 text-accent" />
+                        Select a lawyer above to see available dates and times.
+                      </p>
+                    )}
+                    <div
+                      className={`grid sm:grid-cols-2 gap-4 transition-opacity ${
+                        !lawyerId ? "opacity-50 pointer-events-none select-none" : ""
+                      }`}
+                      aria-disabled={!lawyerId}
+                    >
+                      <div className="space-y-1.5">
+                        <Label htmlFor="preferredDate" className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
+                          <CalendarIcon className="w-3.5 h-3.5 text-ink-soft" /> Preferred Date <span className="text-destructive ml-0.5">*</span>
+                        </Label>
+                        <CustomDatePicker
+                          id="preferredDate"
+                          name="preferredDate"
+                          value={preferredDate}
+                          onChange={(v) =>
+                            setValue("preferredDate", v, { shouldValidate: true })
+                          }
+                          placeholder="Select date"
+                          error={!!errors.preferredDate}
+                        />
+                        {errors.preferredDate && (
+                          <p className="text-xs text-destructive">
+                            {errors.preferredDate.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label htmlFor="preferredTime" className="text-xs uppercase tracking-wide text-ink-soft flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-ink-soft" /> Preferred Time <span className="text-destructive ml-0.5">*</span>
+                        </Label>
+                        <CustomDropdown
+                          id="preferredTime"
+                          name="preferredTime"
+                          value={preferredTime ?? ""}
+                          onChange={(v) =>
+                            setValue("preferredTime", v, { shouldValidate: true })
+                          }
+                          options={availableSlots.map((slot) => ({
+                            value: slot,
+                            label: slot,
+                          }))}
+                          placeholder={
+                            loadingSlots
+                              ? "Loading slots..."
+                              : !preferredDate
+                              ? "Pick a date first"
+                              : availableSlots.length === 0
+                              ? "No slots available"
+                              : "Select time"
+                          }
+                          error={!!errors.preferredTime}
+                        />
+                        {preferredDate &&
+                          !loadingSlots &&
+                          availableSlots.length === 0 && (
+                            <p className="text-[11px] text-muted-foreground">
+                              No slots available for this date — pick another day.
+                            </p>
+                          )}
+                        {errors.preferredTime && (
+                          <p className="text-xs text-destructive">
+                            {errors.preferredTime.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   {/* Voice recorder (live) */}

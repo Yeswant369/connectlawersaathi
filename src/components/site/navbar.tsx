@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button"
 const NAV_LINKS = [
   { label: "Practice Areas", target: "practice" },
   { label: "How It Works", target: "how" },
-  { label: "Clients", target: "testimonials" },
   { label: "FAQ", target: "faq" },
   { label: "Contact", target: "consult" },
 ]
@@ -61,10 +60,10 @@ export function Navbar() {
           )}
           <div className="text-left leading-tight">
             <div className="text-[13px] font-semibold text-ink">
-              {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}
+              {lawyerProfile.LAW_FIRM_NAME}
             </div>
             <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              Advocate · High Court
+              Verified Advocate Directory
             </div>
           </div>
         </button>

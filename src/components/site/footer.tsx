@@ -40,9 +40,9 @@ export function ContactCTA() {
                 </span>
               </h2>
               <p className="mt-3 text-sm sm:text-base text-background/70 max-w-lg">
-                Every day you delay can cost you. Speak with{" "}
-                {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")} today —
-                your case deserves sharp, focused, multilingual counsel.
+                Every day you delay can cost you. Choose a verified advocate and
+                book your consultation today — your case deserves sharp,
+                focused, multilingual counsel.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row gap-3">
                 <Button
@@ -103,19 +103,16 @@ export function Footer() {
               )}
               <div>
                 <div className="font-serif-display text-lg">
-                  {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}
+                  {lawyerProfile.LAW_FIRM_NAME}
                 </div>
                 <div className="text-[10px] uppercase tracking-[0.2em] text-background/50">
-                  TSP Legal Services
+                  Verified Advocate Directory
                 </div>
               </div>
             </div>
             <p className="text-xs text-background/60 max-w-xs leading-relaxed">
-              {lawyerProfile.TAGLINE} Based in {lawyerProfile.CITY}.
+              {lawyerProfile.TAGLINE}
             </p>
-            <div className="mt-4 text-[10px] text-background/40">
-              Bar Council Reg: {lawyerProfile.BAR_COUNCIL_NUMBER}
-            </div>
           </div>
 
           {/* Quick links */}
@@ -189,37 +186,34 @@ export function Footer() {
           {/* Contact */}
           <div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-background/50 mb-3">
-              Contact
+              Get started
             </div>
             <ul className="space-y-3 text-xs text-background/70">
               <li className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-accent mt-0.5 shrink-0" />
-                <span>{lawyerProfile.OFFICE_ADDRESS}</span>
+                <span>Advocates across multiple districts in India</span>
               </li>
-              <li>
-                <a
-                  href={`mailto:${lawyerProfile.EMAIL}`}
-                  className="flex items-center gap-2 hover:text-accent transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5 text-accent" />
-                  {lawyerProfile.EMAIL}
-                </a>
+              <li className="flex items-start gap-2">
+                <Mail className="w-3.5 h-3.5 text-accent mt-0.5 shrink-0" />
+                <span>Booking confirmations are sent by email</span>
               </li>
             </ul>
-            <a
-              href={lawyerProfile.GOOGLE_MAPS_LINK}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              onClick={() =>
+                document
+                  .getElementById("consult")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
               className="inline-block mt-3 text-[11px] text-accent hover:underline"
             >
-              Open in Google Maps →
-            </a>
+              Book a consultation →
+            </button>
           </div>
         </div>
 
         <div className="mt-10 pt-6 border-t border-background/10 flex flex-col sm:flex-row justify-between gap-3 text-[10px] text-background/40">
           <div>
-            © {new Date().getFullYear()} TSP Legal Services. All
+            © {new Date().getFullYear()} {lawyerProfile.LAW_FIRM_NAME}. All
             rights reserved.
           </div>
           <div className="flex gap-4">

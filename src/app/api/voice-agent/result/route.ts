@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   }
 
   const {
-    leadId, // internal prisma id or leadId
+    leadId, // internal database id or leadId
     callSid,
     outcome, // "booked" | "declined" | "follow_up"
     appointmentDate,
@@ -27,56 +27,47 @@ export async function POST(req: NextRequest) {
   } = body
 
   // Find lead by either id or leadId
-  const lead = await db.lead.findFirst({
-    where: { OR: [{ id: leadId }, { leadId }] },
-  })
+  const { data: lead } = await db
+    .from("Lead")
+    .select("*")
+    .or(`id.eq.${leadId},leadId.eq.${leadId}`)
+    .maybeSingle()
+
   if (!lead) {
     return NextResponse.json({ error: "Lead not found" }, { status: 404 })
   }
 
-  // Update call log
-  if (callSid) {
-    const log = await db.voiceCallLog.findFirst({
-      where: { OR: [{ callSid }, { leadId: lead.id }] },
-      orderBy: { createdAt: "desc" },
-    })
-    if (log) {
-      await db.voiceCallLog.update({
-        where: { id: log.id },
-        data: {
-          status: "completed",
-          transcript,
-          summary,
-          outcome,
-          callSid: callSid || log.callSid,
-        },
-      })
-    }
-  }
-
   // Update lead status
   const newLeadStatus =
-    outcome === "booked" ? "converted" : outcome === "follow_up" ? "contacted" : lead.leadStatus
-  await db.lead.update({
-    where: { id: lead.id },
-    data: {
+    outcome === "booked"
+      ? "converted"
+      : outcome === "follow_up"
+        ? "contacted"
+        : lead.leadStatus
+
+  await db
+    .from("Lead")
+    .update({
       leadStatus: newLeadStatus,
       appointmentStatus:
         outcome === "booked" ? "scheduled" : lead.appointmentStatus,
-    },
-  })
+    })
+    .eq("id", lead.id)
 
   // Create appointment if booked
   if (outcome === "booked" && appointmentDate && appointmentTime) {
-    await db.appointment.create({
-      data: {
-        leadId: lead.id,
-        lawyerName: lead.assignedLawyer,
-        date: appointmentDate,
-        time: appointmentTime,
-        meetingType: meetingType || "phone",
-        status: "scheduled",
-      },
+    const id = crypto.randomUUID()
+    const appointmentId = crypto.randomUUID()
+
+    await db.from("Appointment").insert({
+      id,
+      appointmentId,
+      leadId: lead.id,
+      lawyerName: lead.assignedLawyer,
+      date: appointmentDate,
+      time: appointmentTime,
+      meetingType: meetingType || "phone",
+      status: "scheduled",
     })
   }
 

@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { consultationSchema } from "@/lib/consultation-schema"
 import { lawyerProfile } from "@/lib/lawyer-profile"
-import { pushLeadToAirtable } from "@/lib/airtable"
-import { triggerVoiceCall } from "@/lib/voice-agent"
+import { sendBookingEmails } from "@/lib/email"
 
 export async function POST(req: NextRequest) {
   let body: unknown
@@ -22,9 +21,21 @@ export async function POST(req: NextRequest) {
   }
   const d = parsed.data
 
-  // 1. Save lead
-  const lead = await db.lead.create({
-    data: {
+  if (!d.lawyerId) {
+    return NextResponse.json({ error: "A lawyer must be selected" }, { status: 422 })
+  }
+  const lawyerName = d.lawyerName || lawyerProfile.LAWYER_NAME
+
+  const id = crypto.randomUUID()
+  const leadId = crypto.randomUUID()
+  const appointmentId = crypto.randomUUID()
+
+  // 1. Save lead to Supabase
+  const { data: lead, error: insertError } = await db
+    .from("Lead")
+    .insert({
+      id,
+      leadId,
       name: d.fullName,
       phone: d.phone,
       email: d.email,
@@ -35,77 +46,71 @@ export async function POST(req: NextRequest) {
       voiceNote: d.voiceNoteName ?? null,
       leadStatus: "new",
       appointmentStatus: "pending",
-      assignedLawyer: lawyerProfile.LAWYER_NAME,
-    },
-  })
+      assignedLawyer: lawyerName,
+      lawyerId: d.lawyerId,
+      consultationType: d.consultationType,
+      preferredDate: d.preferredDate ?? null,
+      preferredTime: d.preferredTime ?? null,
+    })
+    .select()
+    .single()
 
-  // 2. Fire webhook (fire-and-forget; n8n / Zapier / custom)
-  const webhookUrl = process.env.LEAD_WEBHOOK_URL
-  if (webhookUrl) {
-    fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        event: "lead.created",
-        leadId: lead.leadId,
-        data: {
-          name: lead.name,
-          phone: lead.phone,
-          email: lead.email,
-          city: lead.city,
-          caseType: lead.caseType,
-          caseDescription: lead.caseDescription,
-          consultationType: d.consultationType,
-          preferredDate: d.preferredDate,
-          preferredTime: d.preferredTime,
-        },
-      }),
-    }).catch((e) => console.error("[webhook]", e))
+  if (insertError || !lead) {
+    console.error("[leads-api] DB insert error:", insertError)
+    return NextResponse.json({ error: "Failed to save lead" }, { status: 500 })
   }
 
-  // 3. Push to Airtable
-  await pushLeadToAirtable({
-    "Lead ID": lead.leadId,
-    Name: lead.name,
-    Phone: lead.phone,
-    Email: lead.email,
-    City: lead.city,
-    "Case Type": lead.caseType,
-    "Case Description": lead.caseDescription,
-    "Uploaded Documents": lead.uploadedDocs ?? "[]",
-    "Voice Note": lead.voiceNote ?? "",
-    "Lead Status": lead.leadStatus,
-    "Appointment Status": lead.appointmentStatus ?? "pending",
-    "Created At": lead.createdAt.toISOString(),
-    "Assigned Lawyer": lead.assignedLawyer,
-  })
+  // Insert Appointment record in DB
+  if (d.preferredDate && d.preferredTime) {
+    const { error: appError } = await db
+      .from("Appointment")
+      .insert({
+        id: appointmentId,
+        appointmentId,
+        leadId: lead.id,
+        lawyerName: lawyerName,
+        lawyerId: d.lawyerId,
+        date: d.preferredDate,
+        time: d.preferredTime,
+        meetingType: d.consultationType,
+        status: "scheduled",
+      })
+    if (appError) {
+      console.error("[leads-api] DB Appointment insert error:", appError)
+    } else {
+      // Create Google Calendar event
+      const { createCalendarEvent } = await import("@/lib/google-calendar")
+      await createCalendarEvent({
+        fullName: d.fullName,
+        email: d.email,
+        phone: d.phone,
+        caseType: d.legalCategory,
+        caseDescription: d.caseDescription,
+        dateStr: d.preferredDate,
+        timeStr: d.preferredTime,
+        consultationType: d.consultationType,
+      }).catch((e) => console.error("[leads-api] Google Calendar creation failed:", e))
+    }
+  }
 
-  // 4. Lawyer notification email (simulated — wire SMTP/SendGrid in prod)
-  console.log(
-    `[email] To: ${lawyerProfile.EMAIL} | Subject: New lead ${lead.name} (${lead.caseType})`,
-  )
-
-  // 5. Trigger AI voice agent
-  const voice = await triggerVoiceCall({
-    leadId: lead.id,
-    phone: lead.phone,
-    name: lead.name,
-    city: lead.city,
-    caseType: lead.caseType,
-    caseDescription: lead.caseDescription,
-  })
+  // 2. Send confirmation + notification emails (best-effort, non-fatal).
+  //    Replaces the old n8n webhook. Emails go to the client (booking
+  //    confirmation) and to the assigned lawyer (new-lead notification).
+  await sendBookingEmails({
+    lead,
+    lawyerId: d.lawyerId,
+    consultationType: d.consultationType,
+    preferredDate: d.preferredDate,
+    preferredTime: d.preferredTime,
+  }).catch((e) => console.error("[email] Booking emails failed (non-fatal):", e))
 
   return NextResponse.json({
     ok: true,
     leadId: lead.leadId,
     leadStatus: lead.leadStatus,
-    voiceCall: voice.simulated
-      ? "simulated"
-      : voice.ok
-        ? "initiated"
-        : "failed",
+    appointmentId: appointmentId,
     message:
-      "Your request is in. Nyaya, our AI assistant, will call you shortly to confirm your slot.",
+      "Your consultation request has been received. A confirmation email is on its way, and you'll get a reminder before your appointment.",
   })
 }
 

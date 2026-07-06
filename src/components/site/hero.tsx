@@ -16,10 +16,10 @@ import { Button } from "@/components/ui/button"
 import { useViewStore } from "@/lib/view-store"
 
 const FLOATING_TRUST = [
-  { icon: ShieldCheck, label: "Bar Council Verified", sub: lawyerProfile.BAR_COUNCIL_NUMBER },
+  { icon: ShieldCheck, label: "Verified", sub: "Bar Council advocates" },
   { icon: Languages, label: "Multilingual", sub: lawyerProfile.LANGUAGES.join(" · ") },
-  { icon: Clock, label: "Avg Response", sub: `${lawyerProfile.TRUST_STATS.responseMins} min` },
-  { icon: Star, label: "Success Rate", sub: `${lawyerProfile.TRUST_STATS.successRate}%` },
+  { icon: Clock, label: "Confirmation", sub: "By email" },
+  { icon: Star, label: "Transparent", sub: "Fees shown upfront" },
 ]
 
 export function HeroSection() {
@@ -82,7 +82,7 @@ export function HeroSection() {
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass text-xs font-medium text-ink-soft mb-6"
           >
             <Sparkles className="w-3 h-3 text-accent" />
-            AI-assisted legal intake · 24×7 callback
+            Verified advocate directory · Book online
             <span className="w-px h-3 bg-border" />
             <span className="text-emerald-600">
               ● Available now
@@ -106,12 +106,10 @@ export function HeroSection() {
             transition={{ duration: 0.7, delay: 0.15 }}
             className="mt-6 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0"
           >
-            Describe your legal issue and receive a callback from{" "}
-            <span className="text-ink font-medium">
-              {lawyerProfile.VOICE_AGENT.name}
-            </span>
-            , our AI legal assistant, to schedule your consultation with{" "}
-            {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}.
+            Describe your legal issue, choose a{" "}
+            <span className="text-ink font-medium">verified advocate</span>{" "}
+            from the directory, and book your consultation. You&rsquo;ll get a
+            confirmation by email — no waiting rooms, no phone tag.
           </motion.p>
 
           <motion.div
@@ -139,7 +137,7 @@ export function HeroSection() {
           >
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-accent" />
-              {lawyerProfile.YEARS_EXPERIENCE}+ yrs experience
+              Bar Council verified
             </span>
             <span className="flex items-center gap-1.5">
               <Languages className="w-3.5 h-3.5 text-accent" />
@@ -147,7 +145,7 @@ export function HeroSection() {
             </span>
             <span className="flex items-center gap-1.5">
               <Star className="w-3.5 h-3.5 text-accent" />
-              {lawyerProfile.TRUST_STATS.casesHandled}+ cases
+              Secure &amp; confidential
             </span>
           </motion.div>
         </div>
@@ -159,40 +157,6 @@ export function HeroSection() {
           transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="relative flex items-center justify-center min-h-[460px]"
         >
-          {/* Portrait card (left of orb, lg only) */}
-          {lawyerProfile.PROFILE_IMAGE && (
-            <motion.div
-              initial={{ opacity: 0, x: -30, rotate: -3 }}
-              animate={{ opacity: 1, x: 0, rotate: -3 }}
-              transition={{ delay: 0.6, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={{ rotate: 0, y: -4 }}
-              className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 z-20 w-[200px]"
-            >
-              <div className="relative">
-                <div className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-accent/30 to-transparent blur-lg" />
-                <div className="relative rounded-2xl overflow-hidden ring-1 ring-accent/20 shadow-premium">
-                  { }
-                  <img
-                    src={lawyerProfile.PROFILE_IMAGE}
-                    alt={`${lawyerProfile.LAWYER_NAME} — Advocate`}
-                    className="w-full h-[260px] object-cover"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/95 via-ink/70 to-transparent p-3 pt-8">
-                    <div className="text-[10px] uppercase tracking-wider text-accent">
-                      Your Advocate
-                    </div>
-                    <div className="text-sm font-serif-display text-background">
-                      {lawyerProfile.LAWYER_NAME.replace("Advocate ", "")}
-                    </div>
-                    <div className="text-[10px] text-background/70">
-                      {lawyerProfile.YEARS_EXPERIENCE}+ yrs · {lawyerProfile.LANGUAGES.length} languages
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
           {/* Floating trust chips around orb */}
           {FLOATING_TRUST.map((t, i) => {
             const positions = [
@@ -240,30 +204,29 @@ export function HeroSection() {
             className="absolute -bottom-4 left-1/2 -translate-x-1/2 glass-strong rounded-2xl p-4 w-[280px] shadow-premium z-30"
           >
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-accent" />
               <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                Live booking preview
+                How booking works
               </span>
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Caller</span>
-                <span className="font-medium text-ink">+91 ••• ••• 4321</span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">Case type</span>
-                <span className="font-medium text-ink">Property Dispute</span>
+                <span className="font-medium text-ink">You choose</span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Slot offered</span>
-                <span className="font-medium text-accent">Tomorrow · 11:00 AM</span>
+                <span className="text-muted-foreground">Advocate</span>
+                <span className="font-medium text-ink">From the directory</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">Confirmation</span>
+                <span className="font-medium text-accent">By email</span>
               </div>
               <div className="h-px bg-border my-2" />
               <div className="flex items-center gap-2 text-xs">
                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">
-                  Confirmed
+                  Secure &amp; confidential
                 </span>
-                <span className="text-muted-foreground">in 1m 42s</span>
               </div>
             </div>
           </motion.div>

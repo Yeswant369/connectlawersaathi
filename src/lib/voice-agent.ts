@@ -82,32 +82,16 @@ export async function triggerVoiceCall(opts: {
   caseType: string
   caseDescription: string
 }): Promise<{ ok: boolean; callSid?: string; simulated?: boolean }> {
-  // Always log to DB
-  const log = await db.voiceCallLog.create({
-    data: {
-      leadId: opts.leadId,
-      provider: PROVIDER,
-      status: "initiated",
-    },
-  })
-
   const cfg = PROVIDER_CONFIG[PROVIDER]
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+  const webhookUrl = `${appUrl}/api/vapi-webhook`
+
   if (!cfg.apiKey) {
     // Simulated mode — preview / staging
     console.log(
       `[voice-agent:${PROVIDER}] SIMULATED call to ${opts.phone} for ${opts.name}`,
     )
-    await db.voiceCallLog.update({
-      where: { id: log.id },
-      data: {
-        status: "completed",
-        durationSec: 180,
-        transcript: `[simulated] Agent ${lawyerProfile.VOICE_AGENT.name} called ${opts.name}, confirmed ${opts.caseType} case, offered slots, booked consultation.`,
-        summary: `Simulated intake call for ${opts.name} (${opts.caseType}).`,
-        outcome: "booked",
-      },
-    })
-    return { ok: true, simulated: true, callSid: `sim-${log.id}` }
+    return { ok: true, simulated: true, callSid: `sim-${Date.now()}` }
   }
 
   try {
@@ -122,6 +106,7 @@ export async function triggerVoiceCall(opts: {
             },
             customer: { number: opts.phone },
             metadata: { leadId: opts.leadId },
+            serverUrl: webhookUrl,
           }
         : {
             from: "+15550000000",
@@ -140,21 +125,12 @@ export async function triggerVoiceCall(opts: {
     })
 
     if (!res.ok) {
-      await db.voiceCallLog.update({
-        where: { id: log.id },
-        data: { status: "failed" },
-      })
+      console.error("[voice-agent] call trigger response status:", res.status)
       return { ok: false }
     }
 
     const json = await res.json()
-    const callSid =
-      json.id || json.call_id || json.callSid || `real-${log.id}`
-
-    await db.voiceCallLog.update({
-      where: { id: log.id },
-      data: { status: "answered", callSid },
-    })
+    const callSid = json.id || json.call_id || json.callSid || `real-${Date.now()}`
     return { ok: true, callSid }
   } catch (e) {
     console.error("[voice-agent] error:", e)
