@@ -3,8 +3,15 @@ import { db } from "@/lib/db"
 import { consultationSchema } from "@/lib/consultation-schema"
 import { lawyerProfile } from "@/lib/lawyer-profile"
 import { sendBookingEmails } from "@/lib/email"
+import { getClientUser } from "@/lib/supabase/server"
 
 export async function POST(req: NextRequest) {
+  // Booking requires a signed-in client account.
+  const user = await getClientUser()
+  if (!user) {
+    return NextResponse.json({ error: "Please sign in to book a consultation." }, { status: 401 })
+  }
+
   let body: unknown
   try {
     body = await req.json()
@@ -25,6 +32,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "A lawyer must be selected" }, { status: 422 })
   }
   const lawyerName = d.lawyerName || lawyerProfile.LAWYER_NAME
+
+  // Keep the client's profile fresh so future bookings prefill (service role).
+  await db
+    .from("Client")
+    .upsert(
+      { id: user.id, email: user.email, name: d.fullName, phone: d.phone, city: d.city, updatedAt: new Date().toISOString() },
+      { onConflict: "id" }
+    )
+    .then(({ error }) => error && console.error("[leads-api] Client upsert:", error.message))
 
   const id = crypto.randomUUID()
   const leadId = crypto.randomUUID()
@@ -48,6 +64,7 @@ export async function POST(req: NextRequest) {
       appointmentStatus: "pending",
       assignedLawyer: lawyerName,
       lawyerId: d.lawyerId,
+      clientId: user.id,
       consultationType: d.consultationType,
       preferredDate: d.preferredDate ?? null,
       preferredTime: d.preferredTime ?? null,
@@ -70,6 +87,7 @@ export async function POST(req: NextRequest) {
         leadId: lead.id,
         lawyerName: lawyerName,
         lawyerId: d.lawyerId,
+        clientId: user.id,
         date: d.preferredDate,
         time: d.preferredTime,
         meetingType: d.consultationType,

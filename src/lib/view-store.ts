@@ -2,13 +2,15 @@
 
 import { create } from "zustand"
 
-export type SiteView = "home"
+export type SiteView = "home" | "auth" | "bookings"
 
 interface ViewState {
   view: SiteView
   activeSection: string | null
   setView: (v: SiteView) => void
   goHome: (section?: string) => void
+  openAuth: () => void
+  openBookings: () => void
 }
 
 export const useViewStore = create<ViewState>((set) => ({
@@ -17,6 +19,8 @@ export const useViewStore = create<ViewState>((set) => ({
   setView: (v) => set({ view: v }),
   goHome: (section) =>
     set({ view: "home", activeSection: section ?? null }),
+  openAuth: () => set({ view: "auth", activeSection: null }),
+  openBookings: () => set({ view: "bookings", activeSection: null }),
 }))
 
 /** Scroll helper — waits for view to mount before scrolling */

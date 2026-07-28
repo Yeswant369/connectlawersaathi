@@ -2,10 +2,19 @@
 
 import { motion, AnimatePresence } from "framer-motion"
 import { useState } from "react"
-import { Menu, X, ArrowRight } from "lucide-react"
+import { Menu, X, ArrowRight, CalendarCheck, LogOut, LogIn } from "lucide-react"
 import { lawyerProfile, lawyerInitials } from "@/lib/lawyer-profile"
 import { useViewStore } from "@/lib/view-store"
+import { useClientAuth } from "@/lib/client-auth"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
 
 const NAV_LINKS = [
   { label: "Practice Areas", target: "practice" },
@@ -15,7 +24,8 @@ const NAV_LINKS = [
 ]
 
 export function Navbar() {
-  const { goHome } = useViewStore()
+  const { goHome, openAuth, openBookings } = useViewStore()
+  const { user, profile, loading, signOut } = useClientAuth()
   const [open, setOpen] = useState(false)
 
   const handleNav = (target: string) => {
@@ -26,6 +36,15 @@ export function Navbar() {
         .getElementById(target)
         ?.scrollIntoView({ behavior: "smooth", block: "start" })
     }, 80)
+  }
+
+  const displayName = profile?.name?.trim() || user?.email?.split("@")[0] || "Client"
+  const initial = displayName.charAt(0).toUpperCase()
+
+  const handleSignOut = async () => {
+    setOpen(false)
+    await signOut()
+    goHome()
   }
 
   return (
@@ -83,6 +102,51 @@ export function Navbar() {
 
         {/* CTAs */}
         <div className="flex items-center gap-2">
+          {!loading && user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="flex items-center gap-2 rounded-full pl-1 pr-2.5 py-1 hover:bg-accent/10 transition-colors"
+                  aria-label="Account menu"
+                >
+                  <span className="w-8 h-8 rounded-full bg-ink flex items-center justify-center ring-1 ring-accent/30">
+                    <span className="text-[12px] font-serif-display text-gradient-gold">
+                      {initial}
+                    </span>
+                  </span>
+                  <span className="hidden sm:block text-sm font-medium text-ink max-w-[120px] truncate">
+                    {displayName}
+                  </span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="truncate">
+                  {user.email}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={openBookings} className="gap-2">
+                  <CalendarCheck className="w-4 h-4 text-accent" />
+                  My consultations
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleSignOut} className="gap-2">
+                  <LogOut className="w-4 h-4" />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            !loading && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="gap-1.5 text-ink-soft hover:text-ink"
+                onClick={openAuth}
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                Sign in
+              </Button>
+            )
+          )}
           <Button
             size="sm"
             className="gap-2 bg-ink text-background hover:bg-ink-soft"
@@ -122,6 +186,39 @@ export function Navbar() {
                   {l.label}
                 </button>
               ))}
+              <div className="my-1 h-px bg-border" />
+              {!loading && user ? (
+                <>
+                  <button
+                    onClick={() => {
+                      setOpen(false)
+                      openBookings()
+                    }}
+                    className="flex items-center gap-2 text-left px-3 py-2.5 text-sm rounded-lg hover:bg-accent/10"
+                  >
+                    <CalendarCheck className="w-4 h-4 text-accent" />
+                    My consultations
+                  </button>
+                  <button
+                    onClick={handleSignOut}
+                    className="flex items-center gap-2 text-left px-3 py-2.5 text-sm rounded-lg hover:bg-accent/10"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => {
+                    setOpen(false)
+                    openAuth()
+                  }}
+                  className="flex items-center gap-2 text-left px-3 py-2.5 text-sm rounded-lg hover:bg-accent/10"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Sign in
+                </button>
+              )}
             </div>
           </motion.div>
         )}

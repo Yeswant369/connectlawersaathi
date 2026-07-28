@@ -21,6 +21,9 @@ import {
   Scale,
   Building2,
   Check,
+  Lock,
+  CalendarCheck,
+  LogIn,
 } from "lucide-react"
 import { VoiceRecorder } from "./voice-recorder"
 import { CustomDropdown } from "./custom-dropdown"
@@ -32,6 +35,8 @@ import {
   type ConsultationInput,
 } from "@/lib/consultation-schema"
 import { lawyerProfile } from "@/lib/lawyer-profile"
+import { useClientAuth } from "@/lib/client-auth"
+import { useViewStore } from "@/lib/view-store"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -66,6 +71,8 @@ export function ConsultationForm() {
   const [lawyers, setLawyers] = useState<DirectoryLawyer[]>([])
   const [loadingLawyers, setLoadingLawyers] = useState(true)
   const { toast } = useToast()
+  const { user, profile, loading: authLoading } = useClientAuth()
+  const { openAuth, openBookings } = useViewStore()
 
   // Gate form rendering until after client mount to avoid SSR hydration
   // mismatches caused by browser extensions (e.g. DuckDuckGo) that inject
@@ -163,6 +170,17 @@ export function ConsultationForm() {
       setValue("preferredTime", "", { shouldValidate: true })
     }
   }, [availableSlots, preferredTime, setValue])
+
+  // Prefill the client's identity fields from their profile once signed in.
+  useEffect(() => {
+    if (!user) return
+    if (profile?.name) setValue("fullName", profile.name)
+    setValue("email", profile?.email || user.email || "")
+    if (profile?.phone) {
+      setValue("phone", profile.phone.replace(/^\+91\s?/, "").trim())
+    }
+    if (profile?.city) setValue("city", profile.city)
+  }, [user, profile, setValue])
   const onUpload = useCallback(
     async (files: FileList | null) => {
       if (!files || files.length === 0) return
@@ -235,10 +253,36 @@ export function ConsultationForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, phone: formattedPhone, documents: docs }),
       })
-      const json = await res.json()
+      const json = await res.json().catch(() => ({}))
+      if (res.status === 401) {
+        toast({
+          title: "Please sign in to book",
+          description:
+            json.error || "Your session has expired. Sign in to continue.",
+          variant: "destructive",
+        })
+        openAuth()
+        return
+      }
       if (!res.ok) throw new Error(json.error || "Submission failed")
       setSuccess(true)
-      reset()
+      // Reset case fields but keep the client's identity prefilled for a
+      // possible follow-up request.
+      reset({
+        lawyerId: "",
+        lawyerName: "",
+        fullName: profile?.name || "",
+        phone: (profile?.phone || "").replace(/^\+91\s?/, "").trim(),
+        email: profile?.email || user?.email || "",
+        city: profile?.city || "",
+        legalCategory: "",
+        caseDescription: "",
+        consultationType: "phone",
+        preferredDate: "",
+        preferredTime: "",
+        documents: [],
+        voiceNoteName: "",
+      })
       setDocs([])
       setVoiceName(null)
     } catch (e) {
@@ -338,10 +382,40 @@ export function ConsultationForm() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="glass-strong rounded-3xl p-6 sm:p-8 shadow-premium"
           >
-            {!mounted ? (
+            {!mounted || authLoading ? (
               <div className="h-[480px] flex items-center justify-center">
                 <div className="w-6 h-6 rounded-full border-2 border-accent/30 border-t-accent animate-spin" />
               </div>
+            ) : !user ? (
+              <motion.div
+                key="signin-gate"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="py-12 text-center flex flex-col items-center"
+              >
+                <div className="w-20 h-20 rounded-full bg-ink flex items-center justify-center mb-6 ring-1 ring-accent/30">
+                  <Lock className="w-8 h-8 text-accent" />
+                </div>
+                <h3 className="font-serif-display text-2xl text-ink mb-2">
+                  Sign in to book your consultation
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-6">
+                  Booking requires a free client account so your advocate can
+                  reach you and you can track every consultation in one place.
+                </p>
+                <Button
+                  onClick={openAuth}
+                  className="gap-2 bg-ink text-background hover:bg-ink-soft h-12 px-6 shadow-premium group"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Sign in to continue
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Button>
+                <p className="mt-5 text-[11px] text-muted-foreground flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-accent" />
+                  Your information is encrypted and stored securely.
+                </p>
+              </motion.div>
             ) : (
             <AnimatePresence mode="wait">
               {success ? (
@@ -368,13 +442,22 @@ export function ConsultationForm() {
                     confirmation — you&rsquo;ll also get a reminder before your
                     appointment.
                   </p>
-                  <Button
-                    variant="outline"
-                    onClick={() => setSuccess(false)}
-                    className="gap-2"
-                  >
-                    Submit another request
-                  </Button>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <Button
+                      onClick={openBookings}
+                      className="gap-2 bg-ink text-background hover:bg-ink-soft"
+                    >
+                      <CalendarCheck className="w-4 h-4" />
+                      View my consultations
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setSuccess(false)}
+                      className="gap-2"
+                    >
+                      Submit another request
+                    </Button>
+                  </div>
                 </motion.div>
               ) : (
                 <motion.form
@@ -545,12 +628,16 @@ export function ConsultationForm() {
                     <div className="space-y-1.5">
                       <Label htmlFor="email" className="text-xs uppercase tracking-wide text-ink-soft">
                         Email Address <span className="text-destructive ml-0.5">*</span>
+                        <span className="ml-1.5 normal-case tracking-normal text-[10px] text-muted-foreground">
+                          (account email)
+                        </span>
                       </Label>
                       <Input
                         id="email"
                         type="email"
                         placeholder="Enter your email address"
-                        className="h-11 bg-background/60"
+                        className="h-11 bg-background/60 read-only:opacity-80 read-only:cursor-not-allowed"
+                        readOnly
                         suppressHydrationWarning
                         {...register("email")}
                       />

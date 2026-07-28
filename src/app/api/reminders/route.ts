@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { sendReminderEmail, sendLawyerReminderEmail } from "@/lib/email"
+import { sendLawyerReminderEmail } from "@/lib/email"
 
 /**
  * GET/POST /api/reminders — sends a reminder email to every client who has an
@@ -50,28 +50,14 @@ async function run(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
 
-  let clientSent = 0
   let lawyerSent = 0
   let skipped = 0
   for (const a of (data ?? []) as Array<Record<string, any>>) {
     const lead = Array.isArray(a.lead) ? a.lead[0] : a.lead
     const lawyer = Array.isArray(a.lawyer) ? a.lawyer[0] : a.lawyer
 
-    // → Reminder to the client
-    if (lead?.email) {
-      const res = await sendReminderEmail({
-        to: lead.email,
-        clientName: lead.name ?? "there",
-        lawyerName: lawyer?.name ?? a.lawyerName ?? "your advocate",
-        date: a.date,
-        time: a.time,
-        meetingType: a.meetingType,
-      })
-      if (res.ok) clientSent++
-      else skipped++
-    }
-
-    // → Reminder to the lawyer about the hearing/consultation
+    // Lawyer-centric: remind ONLY the lawyer about the upcoming appointment —
+    // the booking client is not emailed.
     if (lawyer?.email) {
       const res = await sendLawyerReminderEmail({
         to: lawyer.email,
@@ -92,7 +78,6 @@ async function run(req: NextRequest) {
     ok: true,
     date: tomorrow,
     appointments: (data ?? []).length,
-    clientSent,
     lawyerSent,
     skipped,
   })

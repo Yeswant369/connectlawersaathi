@@ -97,21 +97,8 @@ export async function sendBookingEmails(args: {
 
   const tasks: Promise<unknown>[] = []
 
-  // → Client confirmation
-  if (lead.email) {
-    tasks.push(
-      sendEmail({
-        to: lead.email,
-        subject: `Consultation request received — ${lead.assignedLawyer}`,
-        html: shell("Your consultation request is in ✓", `
-          <p style="font-size:14px;line-height:1.6;color:#444">Hi ${escapeHtml(lead.name)},</p>
-          <p style="font-size:14px;line-height:1.6;color:#444">We've received your request for a <b>${escapeHtml(typeLabel)}</b> consultation with <b>${escapeHtml(lead.assignedLawyer)}</b> regarding <b>${escapeHtml(lead.caseType)}</b>.</p>
-          <p style="font-size:14px;line-height:1.6;color:#444"><b>Requested slot:</b> ${escapeHtml(when)}</p>
-          <p style="font-size:14px;line-height:1.6;color:#444">You'll receive a reminder before your appointment. If anything changes, we'll be in touch.</p>
-        `),
-      })
-    )
-  }
+  // Lawyer-centric: we email ONLY the lawyer (a new-lead notification). The
+  // booking client is intentionally not emailed.
 
   // → Lawyer notification
   if (lawyer?.email) {
